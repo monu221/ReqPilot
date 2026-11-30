@@ -3,9 +3,8 @@
 **Meeting notes in, reviewed user stories out.** ReqPilot turns workshop notes into user stories with Given/When/Then acceptance criteria, open questions, non-functional and out-of-scope items, and test cases. Every item points back to the note sentence it came from. A separate AI reviewer and plain Python checks flag what a business analyst would still need to clarify, and nothing is exported until a person accepts it.
 
 ![Screenshot of ReqPilot: numbered notes, generated stories with reviewer verdicts and check flags](docs/images/screenshot.png)
-<!-- Screenshot placeholder: add docs/images/screenshot.png -->
 
-**Live demo:** _coming soon_ (Streamlit Community Cloud). <!-- Live demo placeholder: add the app URL here -->
+**Live demo:** [reqpilot.streamlit.app](https://reqpilot.streamlit.app/) (Streamlit Community Cloud).
 
 The three bundled examples run in the browser without an API key and make no AI call: they replay answers recorded from the model.
 
