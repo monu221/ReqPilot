@@ -89,6 +89,13 @@ Recorded 2026-11-25.
    - Groq accepts the `$defs` references in strict mode. A bug in `strict_schema` stripped any *field* named `title` (it took the field for the JSON Schema keyword), so the test-case schema had no title and Groq enforced that. Fixed, with a test over every stage schema.
    - Failed calls keep Groq's message and the model's rejected output (`failed_generation`) on the exception. The app shows them and saves them to `var/llm_errors/`; so does the record script.
 10. M8: the app's bundled examples replay the recordings in `examples/recorded/` and are labelled "Recorded model output (model, date)", not demo. The fakes in `examples/demo/` stay for tests only; anything built from them is still marked as demo data. `tests/test_replay.py` passes the recordings through the live code paths.
+11. Prompt tuning, round 1 (2026-11-30). Tuned on sets 01-03 only; sets 04-06 are a held-out test set for the final evaluation and are never used for tuning. Prompt examples are neutral (a test checks that no phrase or name from any note or gold file appears in the prompts).
+   - Writer: story grammar rules and schema hints (goal after "I want", benefit a full clause after "so that"); never decide what the notes leave open (boundaries, numbers, priorities, message texts, retention); roles only as the notes name them; 1 to 4 criteria, only as the notes support; non-functional items only with a source sentence; nothing both a story and out of scope; a systematic gap checklist for open questions.
+   - Reviewer: role checked against the notes, decided boundaries under "no invented facts", a new rule `consistent_with_scope`, and `has_source` per non-functional item (it now also sees the cited sentences).
+   - Python checks: numbers written as words, and boundary words (`checks.boundary_words`) the notes do not use. On the earlier recordings these catch "five" (set 01) and "inclusive" (set 02), which nothing caught before.
+   - Round 2 tried a coverage rule ("every sentence is used"), "every need becomes a story" and first-person goals. It made things worse: header lines became out-of-scope items, set 01 open questions fell from 9 to 2, and set 02 wrote "inclusive" again. The set 02 reviewer also hit the 8,000 tokens-per-minute limit (413), so the round stopped after 5 of 9 calls. The round-1 prompts and recordings are kept; round 2 is not shipped.
+   - Calls: 14 of the 18 allowed (9 + 5); 27 on 2026-11-30 in total.
+   - Still open: set 02 lost the ERP-export and audit-trail stories (rule 9 probably over-applies); set 03 writes "critical results by phone" as a story instead of out of scope; the reviewer fails "requester" and "approver" as roles although the notes use them; the reviewer stage is close to the per-minute token limit (a lower `max_tokens` for the reviewer, which used at most about 3,700, would leave room).
 
 ## Still needs live calls
 
@@ -97,6 +104,6 @@ Run these once the Groq quota is free:
 1. ~~Check that the schemas work with Groq strict mode.~~ Done 2026-11-30 (decision 9).
 2. ~~Record real output for the three sets.~~ Done 2026-11-30, in `examples/recorded/`.
 3. ~~M8.~~ Done 2026-11-30 (decision 10).
-4. **Prompt tuning.** Compare the real output with the gold files and adjust the writer and reviewer prompts. Each run costs 2–3 calls per set.
+4. **Prompt tuning.** Round 1 done 2026-11-30 (decision 11). Further rounds need a go-ahead; each costs 9 calls for sets 01-03. Never tune on sets 04-06.
 5. **M9 evaluation.** About 4 calls per set (writer, reviewer, test cases, matching), so roughly 24 calls for 6 sets.
 

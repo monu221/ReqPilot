@@ -8,18 +8,21 @@
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.215029601,
-    "prompt_tokens": 1348,
-    "prompt_time": 0.065782574,
-    "completion_tokens": 3664,
-    "completion_time": 7.648981525,
-    "total_tokens": 5012,
-    "total_time": 7.714764099,
+    "queue_time": 0.05401566,
+    "prompt_tokens": 931,
+    "prompt_time": 0.035296767,
+    "completion_tokens": 1720,
+    "completion_time": 4.337362031,
+    "total_tokens": 2651,
+    "total_time": 4.372658798,
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
     "completion_tokens_details": {
-      "reasoning_tokens": 1257
+      "reasoning_tokens": 814
     }
   },
-  "recorded_utc": "2026-11-30T08:55:53+00:00",
+  "recorded_utc": "2026-11-30T09:32:40+00:00",
   "set": "03_lab_results",
   "kind": "test_cases",
   "content": {
@@ -27,272 +30,144 @@
       {
         "id": "T1",
         "criterion_id": "S1-AC1",
-        "title": "Automatic creation and sending of FHIR resource for a validated lab result",
+        "title": "Automatic sending of validated lab result",
         "preconditions": [
-          "A lab result exists in the HIS with status = validated",
-          "The outbound processing job is scheduled to run"
+          "A lab result has status \"validated\" in the HIS",
+          "System integration with NHX is enabled"
         ],
         "steps": [
-          "Trigger the outbound processing job (or wait for its scheduled run)",
-          "Observe that a FHIR resource is created for the validated result",
-          "Observe that the FHIR resource is transmitted to the NHX endpoint"
+          "Confirm the lab result status is \"validated\" in the HIS",
+          "Trigger the system processing (e.g., run the scheduled export job)",
+          "Observe the outbound communication to NHX"
         ],
-        "expected_result": "A FHIR resource is created and sent to NHX automatically without manual intervention."
+        "expected_result": "The validated lab result is sent automatically to NHX as a FHIR resource"
       },
       {
         "id": "T2",
-        "criterion_id": "S1-AC2",
-        "title": "No outbound message is sent for an unvalidated lab result",
+        "criterion_id": "S2-AC1",
+        "title": "Corrected result replaces earlier version in NHX",
         "preconditions": [
-          "A lab result exists in the HIS with status = not validated"
+          "Original lab result has already been sent to NHX",
+          "A corrected lab result with the same identifier is entered in the HIS"
         ],
         "steps": [
-          "Run the system check that looks for ready results"
+          "Enter the corrected result in the HIS, keeping the original identifier",
+          "Trigger the sending process for the corrected result"
         ],
-        "expected_result": "The system does not generate or send any outbound message for the unvalidated result."
+        "expected_result": "NHX receives an update that replaces the earlier version; no duplicate resource is created"
       },
       {
         "id": "T3",
-        "criterion_id": "S1-AC3",
-        "title": "Log entry records successful transmission to NHX",
+        "criterion_id": "S3-AC1",
+        "title": "Critical result triggers phone call to responsible doctor",
         "preconditions": [
-          "A validated lab result has just been sent to NHX",
-          "The transmission response from NHX indicates success"
+          "A lab result is marked as critical in the HIS",
+          "Contact information for the responsible doctor is available in the system"
         ],
         "steps": [
-          "Open the system audit/log view",
-          "Locate the log entry corresponding to the recent transmission"
+          "Mark the lab result as critical",
+          "When the result becomes ready, allow the system to process it",
+          "Verify that a phone call is placed to the responsible doctor"
         ],
-        "expected_result": "The log entry records a successful send, including timestamp and message identifier."
+        "expected_result": "A phone call is placed to the responsible doctor as per the current workflow"
       },
       {
         "id": "T4",
-        "criterion_id": "S2-AC1",
-        "title": "Send replacement FHIR resource when a corrected result is validated",
+        "criterion_id": "S4-AC1",
+        "title": "Result sent when patient consent is recorded",
         "preconditions": [
-          "An earlier lab result for a patient has already been sent to NHX",
-          "A corrected version of that result has been entered in the HIS",
-          "The corrected result has been validated"
+          "Patient consent flag is set to true in the HIS",
+          "A lab result is ready to be sent"
         ],
         "steps": [
-          "Trigger the outbound processing for the validated corrected result",
-          "Inspect the outbound payload sent to NHX"
+          "Verify the patient consent record exists in the HIS",
+          "Process the lab result for transmission"
         ],
-        "expected_result": "An update FHIR resource is sent that references the original resource and is marked as a replacement."
+        "expected_result": "The system sends the lab result to NHX"
       },
       {
         "id": "T5",
-        "criterion_id": "S2-AC2",
-        "title": "Original result is marked as superseded in NHX after receiving an update",
+        "criterion_id": "S4-AC2",
+        "title": "Result not sent when patient consent is missing",
         "preconditions": [
-          "The corrected result update has been successfully sent to NHX"
+          "Patient consent flag is absent or false in the HIS",
+          "A lab result is ready to be sent"
         ],
         "steps": [
-          "Query the NHX system for the original lab result record"
+          "Confirm that no consent record exists for the patient in the HIS",
+          "Process the lab result for transmission"
         ],
-        "expected_result": "The original result is shown as superseded (or replaced) in NHX."
+        "expected_result": "The system does not send the lab result to NHX"
       },
       {
         "id": "T6",
-        "criterion_id": "S2-AC3",
-        "title": "Log records that a transmitted message is a replacement",
+        "criterion_id": "S5-AC1",
+        "title": "Message authenticated using NHX token",
         "preconditions": [
-          "The corrected result transmission has been logged"
+          "A message to NHX is prepared",
+          "A valid NHX authentication token is available"
         ],
         "steps": [
-          "Open the transmission log",
-          "Find the entry for the corrected result"
+          "Prepare the outbound message",
+          "System attaches the NHX token to the message"
         ],
-        "expected_result": "The log entry indicates that the message is a replacement of an earlier version."
+        "expected_result": "The outbound message includes the NHX authentication token"
       },
       {
         "id": "T7",
-        "criterion_id": "S3-AC1",
-        "title": "Generate phone‑call notification for a critical validated result",
-        "preconditions": [
-          "A lab result is flagged as critical in the HIS",
-          "The critical result has been validated"
-        ],
-        "steps": [
-          "Run the notification engine after validation",
-          "Check the notification queue or task list"
-        ],
-        "expected_result": "A phone‑call notification task is created for the responsible doctor."
-      },
-      {
-        "id": "T8",
-        "criterion_id": "S3-AC2",
-        "title": "Record confirmation timestamp after doctor acknowledges phone call",
-        "preconditions": [
-          "A phone‑call notification has been generated for a doctor"
-        ],
-        "steps": [
-          "Doctor confirms the call in the system (e.g., clicks 'Call completed')",
-          "View the notification record"
-        ],
-        "expected_result": "The system records the confirmation timestamp on the notification record."
-      },
-      {
-        "id": "T9",
-        "criterion_id": "S4-AC1",
-        "title": "Include result in outbound message when patient consent is present",
-        "preconditions": [
-          "Patient record in HIS has consent flag set to true",
-          "A lab result for that patient is ready to be sent"
-        ],
-        "steps": [
-          "Prepare the outbound message for NHX",
-          "Inspect the message payload"
-        ],
-        "expected_result": "The lab result is included in the outbound message."
-      },
-      {
-        "id": "T10",
-        "criterion_id": "S4-AC2",
-        "title": "Do not send result when patient lacks consent",
-        "preconditions": [
-          "Patient record in HIS has consent flag set to false",
-          "A lab result for that patient is ready to be sent"
-        ],
-        "steps": [
-          "Attempt to prepare and send the outbound message"
-        ],
-        "expected_result": "The result is omitted from the outbound message and no transmission to NHX occurs."
-      },
-      {
-        "id": "T11",
-        "criterion_id": "S4-AC3",
-        "title": "Log reason for non‑delivery when consent is missing",
-        "preconditions": [
-          "A lab result has been identified as not sendable because patient consent is missing"
-        ],
-        "steps": [
-          "Check the system log for the non‑delivery event"
-        ],
-        "expected_result": "The log entry records the reason for non‑delivery as 'missing patient consent'."
-      },
-      {
-        "id": "T12",
-        "criterion_id": "S5-AC1",
-        "title": "Outbound message includes a valid NHX token in Authorization header",
-        "preconditions": [
-          "System has retrieved a current NHX authentication token"
-        ],
-        "steps": [
-          "Send a lab result message to NHX",
-          "Capture the HTTP request headers"
-        ],
-        "expected_result": "The Authorization header contains a valid NHX token."
-      },
-      {
-        "id": "T13",
-        "criterion_id": "S5-AC2",
-        "title": "Log authentication failure when an invalid token is used",
-        "preconditions": [
-          "System is configured to use an expired or otherwise invalid NHX token"
-        ],
-        "steps": [
-          "Send a lab result message to NHX",
-          "Observe NHX response (e.g., 401 Unauthorized)",
-          "Check the system log for the failure"
-        ],
-        "expected_result": "The system logs an authentication failure indicating an invalid token."
-      },
-      {
-        "id": "T14",
         "criterion_id": "S6-AC1",
-        "title": "Store message in retry queue when NHX is unavailable",
+        "title": "Message stored when NHX is unavailable",
         "preconditions": [
-          "NHX endpoint is simulated to be unavailable (e.g., returns HTTP 503)",
-          "A lab result message is ready for transmission"
+          "NHX endpoint is unreachable (e.g., network error)",
+          "A lab result is ready to be sent"
         ],
         "steps": [
           "Attempt to send the message to NHX",
-          "Inspect the system's retry queue"
+          "Observe the system handling of the failure"
         ],
-        "expected_result": "The message is not lost; it is stored in the retry queue for later retry."
+        "expected_result": "The message is stored in the retry queue and not lost"
       },
       {
-        "id": "T15",
+        "id": "T8",
         "criterion_id": "S6-AC2",
-        "title": "Automatically resend queued message when NHX becomes available",
+        "title": "Stored messages sent after NHX becomes available",
         "preconditions": [
-          "A message is present in the retry queue",
-          "NHX endpoint is now responding normally (e.g., HTTP 200)"
+          "One or more messages exist in the retry queue",
+          "NHX endpoint is now reachable"
         ],
         "steps": [
-          "Trigger the retry mechanism (or wait for its scheduled run)",
-          "Verify that the message is sent to NHX"
+          "Trigger the queue processing routine",
+          "Verify that each stored message is transmitted"
         ],
-        "expected_result": "The system automatically re‑sends the queued message."
+        "expected_result": "All stored messages are sent successfully to NHX"
       },
       {
-        "id": "T16",
-        "criterion_id": "S6-AC3",
-        "title": "Log success and remove message from queue after successful retry",
-        "preconditions": [
-          "A previously queued message has been re‑sent and NHX responded with success"
-        ],
-        "steps": [
-          "Check the system log for a success entry",
-          "Inspect the retry queue"
-        ],
-        "expected_result": "The log records the successful transmission and the message is removed from the retry queue."
-      },
-      {
-        "id": "T17",
+        "id": "T9",
         "criterion_id": "S7-AC1",
-        "title": "Create rejection ticket when NHX returns a rejection response",
+        "title": "Rejected message flagged for review",
         "preconditions": [
-          "NHX returns a rejection response (e.g., HTTP 400) for a sent message"
+          "NHX returns a rejection response for a sent message"
         ],
         "steps": [
-          "System receives the rejection response",
-          "View the ticketing/dashboard interface"
+          "Receive the rejection response from NHX",
+          "System marks the original message as flagged for review"
         ],
-        "expected_result": "A rejection ticket is created and visible to the designated user."
+        "expected_result": "The message appears in the system as flagged for review"
       },
       {
-        "id": "T18",
+        "id": "T10",
         "criterion_id": "S7-AC2",
-        "title": "Re‑attempt sending original message after ticket is resolved",
+        "title": "Staff edits and resends a rejected message",
         "preconditions": [
-          "A rejection ticket exists for a specific message",
-          "The underlying issue has been fixed by a user"
+          "A message is flagged for review due to NHX rejection",
+          "A staff member with edit permissions is logged into the system"
         ],
         "steps": [
-          "User marks the ticket as resolved",
-          "Observe the system's action on the original message"
+          "Staff member opens the flagged message",
+          "Edit the necessary fields to correct the issue",
+          "Resend the message to NHX"
         ],
-        "expected_result": "The system automatically re‑attempts sending the original message."
-      },
-      {
-        "id": "T19",
-        "criterion_id": "S7-AC3",
-        "title": "Escalate unresolved rejection ticket according to escalation process",
-        "preconditions": [
-          "A rejection ticket remains open beyond the defined resolution time",
-          "Escalation rules are configured in the system"
-        ],
-        "steps": [
-          "Allow the ticket to remain open past the escalation threshold",
-          "Check the ticket status and notifications"
-        ],
-        "expected_result": "The ticket is escalated (e.g., reassigned, notification sent) as defined by the escalation process."
-      },
-      {
-        "id": "T20",
-        "criterion_id": "S8-AC1",
-        "title": "Result becomes available to downstream users in near real time after validation",
-        "preconditions": [
-          "A lab result has been validated",
-          "The system has sent the result to NHX"
-        ],
-        "steps": [
-          "Query a downstream consumer (e.g., clinician portal) for the result shortly after send",
-          "Measure the time between send and availability"
-        ],
-        "expected_result": "The result is visible to downstream users within a near‑real‑time window (e.g., seconds to a few minutes)."
+        "expected_result": "The corrected message is re‑sent and NHX accepts it without further rejection"
       }
     ]
   }

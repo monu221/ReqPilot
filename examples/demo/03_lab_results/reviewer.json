@@ -31,6 +31,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -56,6 +60,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -85,6 +93,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -110,6 +122,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -139,6 +155,10 @@
         "no_invented_facts": {
           "passed": false,
           "reason": "'every 5 minutes for up to 24 hours' is not in the notes."
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -166,6 +186,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       }
     ],
@@ -173,11 +197,13 @@
       {
         "id": "N1",
         "measurable": true,
+        "has_source": true,
         "reason": ""
       },
       {
         "id": "N2",
         "measurable": false,
+        "has_source": true,
         "reason": "'Near real time' has no number; nobody defined one."
       }
     ],

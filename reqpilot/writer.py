@@ -7,6 +7,8 @@ word) are kept, not repaired, so that the reviewer and the Python checks can sho
 
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from reqpilot import llm
@@ -30,23 +32,52 @@ The notes come as numbered sentences, "[n] text". Return JSON in the given schem
 user stories, acceptance criteria, open questions, non-functional items and out-of-scope items.
 
 Rules:
-1. Use only facts in the notes. If a needed fact (a number, a rule, a role, a format) is
-   missing, write an open question instead of inventing it.
-2. Use the most specific role the notes name, for example "ward nurse", not "user". The
-   attendee list says who holds which role.
+1. Use only facts in the notes. Never decide what the notes leave open. This covers:
+   boundaries at a threshold (whether a value exactly at a limit falls below or above it;
+   never write "inclusive", "exclusive", "at least" or "at most" unless the notes do),
+   numbers and durations (also when written as words, such as "ten days"), priority levels,
+   message and error texts, formats, channels, retention periods and deadlines. Write an
+   open question instead, and keep the criteria to what the notes decide.
+2. The role is the person or group who uses the feature, named as the notes name them: an
+   attendee's role, or a group the notes mention ("teachers" -> "class teacher",
+   "customers" -> "customer"). Who asked for a feature in the meeting is not always who uses
+   it. A department or team name ("Facilities", "Finance") is not a role. Never use "user", and
+   never a job title the notes do not mention.
 3. One goal per story. If a sentence asks for two things, write two stories.
-4. Every story, non-functional item and out-of-scope item cites the sentence numbers it comes
+4. Story grammar. The story reads "As a <role>, I want <goal>, so that <benefit>." The goal
+   is what follows "I want": "to book a meeting room from my phone", or a noun phrase such
+   as "each booking confirmed by email". Never a bare verb ("book a room ..."). The benefit
+   is a full clause with its own subject, as it follows "so that": "rooms are not
+   double-booked", "the room is ready when I arrive". Never a verb phrase ("ensures ...",
+   "provides ..."). Do not repeat "I want" or "so that" in the fields.
+5. Every story, non-functional item and out-of-scope item cites the sentence numbers it comes
    from, in source_sentences. Cite only numbers that appear in the notes.
-5. Each story has 2 to 5 acceptance criteria in Given/When/Then form. Each criterion must be
-   testable: no vague words ("user-friendly", "etc.", "as appropriate", "fast") and no
-   measures that the notes do not give.
-6. Quality requirements for the whole system (volume, speed, availability, security,
-   retention) are non-functional items, not stories. Put the number and unit in "measure"; if
-   the notes give none, leave "measure" empty and add an open question asking for it.
-7. Things the notes say stay as they are, or that the system will not do, are out-of-scope
-   items, not stories.
-8. Open questions name the gap precisely, say who could answer if the notes say so, and list
-   the related story ids.
+6. Each story has 1 to 4 acceptance criteria in Given/When/Then form, only as many as the
+   notes support. Do not add behaviour the notes do not mention (confirmation messages,
+   extra notifications, logging, dashboards). Each criterion must be testable: no vague
+   words ("user-friendly", "etc.", "as appropriate", "fast", "promptly") and no measures
+   that the notes do not give.
+7. Non-functional items are quality requirements for the whole system (volume, speed,
+   availability, security, retention) that a note sentence states. No sentence, no item:
+   never add generic ones. A sentence that already became a story is not also a
+   non-functional item. Put the number and unit in "measure"; if the notes give none, leave
+   "measure" empty and add an open question asking for it. A quality target is never a story.
+8. Out-of-scope items are what the notes say stays as it is today, or that the system will
+   not do. An item is either a story or out of scope, never both. Something still undecided
+   (a date, a format) is an open question, not out of scope.
+9. If a need is mentioned but its content is not decided (a layout someone "will send", a
+   term marked as not defined), write an open question for it instead of a story that
+   guesses the content.
+10. Before you finish, look for gaps systematically. Write an open question for each gap the
+   notes do not answer:
+   - boundaries and edge values: what happens exactly at each threshold or limit;
+   - terms the notes use but do not define (a status, a category, a speed);
+   - who owns a decision or a task, and who is told;
+   - exceptions: an absent person, a failed or rejected step, missing data;
+   - lifecycle: correction, withdrawal or cancellation after the fact;
+   - versions of external standards or specifications, and dates not confirmed.
+   Each open question names the gap precisely, says who could answer if the notes say so,
+   and lists the related story ids. Do not repeat a question.
 
 Ids: stories S1, S2, ...; criteria S1-AC1, S1-AC2, ...; open questions Q1, ...;
 non-functional items N1, ...; out-of-scope items X1, .... Write in English.
@@ -59,9 +90,14 @@ class _Out(BaseModel):
 
 class WStory(_Out):
     id: str
-    role: str = Field(description="The most specific role named in the notes")
-    goal: str = Field(description="One goal: what follows 'I want', e.g. 'to report ...'")
-    benefit: str = Field(description="Why, without 'so that'")
+    role: str = Field(description="Who uses the feature, as the notes name them")
+    goal: str = Field(
+        description="What follows 'I want': 'to <verb> ...' or a noun phrase, never a bare verb"
+    )
+    benefit: str = Field(
+        description="What follows 'so that': a full clause with its own subject, "
+        "e.g. 'rooms are not double-booked'; never a verb phrase like 'ensures ...'"
+    )
     source_sentences: list[int]
 
 
@@ -107,11 +143,26 @@ def user_message(sentences: list[Sentence]) -> str:
     return "Meeting notes:\n\n" + numbered(sentences)
 
 
+_REPEATED_LEAD = {
+    "goal": re.compile(r"^\s*(?:as an? [^,]+,\s*)?i\s+(?:want|would like)\s+", re.I),
+    "benefit": re.compile(r"^\s*so\s+that\s+", re.I),
+}
+
+
+def _story_fields(s: WStory) -> dict:
+    """The model sometimes repeats the template words the story text adds ("I want",
+    "so that"); strip them so the composed story reads once. Nothing else is changed."""
+    data = s.model_dump()
+    for name, lead in _REPEATED_LEAD.items():
+        data[name] = lead.sub("", data[name]).rstrip(" .")
+    return data
+
+
 def to_requirements(out: WriterOutput) -> Requirements:
     """Raise `llm.OutputError` if ids clash or references do not resolve."""
     try:
         return Requirements(
-            stories=[Story(**s.model_dump()) for s in out.stories],
+            stories=[Story(**_story_fields(s)) for s in out.stories],
             criteria=[AcceptanceCriterion(**c.model_dump()) for c in out.criteria],
             open_questions=[
                 OpenQuestion(**q.model_dump(), origin="writer") for q in out.open_questions

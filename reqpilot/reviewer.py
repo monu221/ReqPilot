@@ -29,17 +29,30 @@ numbered sentences, "[n] text", and the stories, criteria and other items writte
 
 For every story, judge each rule, pass or fail. A failure needs a one-line reason that names
 the words at fault; a pass has an empty reason.
-- specific_role: the role is the most specific one the notes name ("As a user" fails when
-  the notes name nurses).
+- specific_role: check the role against the notes. It passes when the notes name this
+  person or group (an attendee's role, or a group in the text; singular or plural does not
+  matter) and they are the one who uses the feature. It fails for "user", for a department
+  or team ("Facilities"), for a job title the notes never mention, and for the attendee who only
+  asked for a feature that others use.
 - single_goal: the story has one goal ("... and also ..." joining two features fails).
 - testable_criteria: every acceptance criterion can be tested; "fast" without a number and
   unit fails.
 - no_vague_words: no "user-friendly", "etc.", "as appropriate" or similar in the story or its
   criteria.
 - traceable: the cited source sentences exist and support the story.
-- no_invented_facts: no number, rule or role that is not in the notes.
+- no_invented_facts: nothing the notes leave open is decided. Check each criterion for:
+  a boundary at a threshold ("inclusive", "exclusive", "at least", "at most", "between ...
+  and ..." applied to a value exactly at the limit) that the notes do not state; numbers and
+  durations not in the notes, also when written as words ("ten days"); priority levels,
+  message or error texts, formats, channels and retention periods the notes do not give.
+- consistent_with_scope: the story does not cover anything listed as out of scope, and does
+  not contradict an out-of-scope item (for example by automating what the notes say stays
+  manual).
 
-For every non-functional item, say whether it is measurable (has a number and unit).
+For every non-functional item, say whether it is measurable (has a number and unit), and
+whether it has_source: a cited note sentence that states this quality requirement. A generic
+item (availability, security, retention) that no sentence states fails has_source. The reason
+names what is missing, or stays blank if both pass.
 
 Then list open questions a business analyst must still ask that are not already in the
 existing open questions. Do not repeat them. Write in English.
@@ -63,11 +76,13 @@ class RStory(_Out):
     no_vague_words: RVerdict
     traceable: RVerdict
     no_invented_facts: RVerdict
+    consistent_with_scope: RVerdict
 
 
 class RNonFunctional(_Out):
     id: str
     measurable: bool
+    has_source: bool
     reason: str
 
 
@@ -88,6 +103,7 @@ class NonFunctionalVerdict(BaseModel):
 
     id: str
     measurable: bool
+    has_source: bool = True
     reason: str = ""
 
 
@@ -111,10 +127,19 @@ def user_message(sentences: list[Sentence], req: Requirements) -> str:
             for s in req.stories
         ],
         "non_functional": [
-            {"id": n.id, "category": n.category, "statement": n.statement, "measure": n.measure}
+            {
+                "id": n.id,
+                "category": n.category,
+                "statement": n.statement,
+                "measure": n.measure,
+                "source_sentences": n.source_sentences,
+            }
             for n in req.non_functional
         ],
-        "out_of_scope": [{"id": o.id, "statement": o.statement} for o in req.out_of_scope],
+        "out_of_scope": [
+            {"id": o.id, "statement": o.statement, "source_sentences": o.source_sentences}
+            for o in req.out_of_scope
+        ],
         "existing_open_questions": [q.question for q in req.open_questions],
     }
     return (
@@ -148,7 +173,10 @@ def to_review(out: ReviewOutput, req: Requirements) -> Review:
     for rn in out.non_functional:
         if rn.id in nfr_ids and rn.id not in review.non_functional:
             review.non_functional[rn.id] = NonFunctionalVerdict(
-                id=rn.id, measurable=rn.measurable, reason=rn.reason.strip()
+                id=rn.id,
+                measurable=rn.measurable,
+                has_source=rn.has_source,
+                reason=rn.reason.strip(),
             )
     for i, q in enumerate(out.open_questions, start=1):
         related = [s for s in q.related_story_ids if s in story_ids]
@@ -190,6 +218,7 @@ CHECK_RULE: dict[Check, Rule] = {
     Check.UNMEASURED_PERFORMANCE: Rule.TESTABLE_CRITERIA,
     Check.TWO_GOALS: Rule.SINGLE_GOAL,
     Check.UNKNOWN_NUMBER: Rule.NO_INVENTED_FACTS,
+    Check.UNSUPPORTED_BOUNDARY: Rule.NO_INVENTED_FACTS,
     Check.NO_SOURCE: Rule.TRACEABLE,
 }
 

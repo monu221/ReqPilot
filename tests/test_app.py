@@ -85,23 +85,27 @@ def test_own_notes_use_the_client(monkeypatch):
     assert "calls left: **18** this session" in _texts(at.sidebar.caption)
 
 
-def _lab_results(at):
+def _open(at, title):
     options = at.sidebar.radio[0].options
-    at.sidebar.radio[0].set_value(next(o for o in options if o.startswith("Lab results"))).run()
+    at.sidebar.radio[0].set_value(next(o for o in options if o.startswith(title))).run()
     _button(at, "Load recorded stories").click().run()
     return at
 
 
+def _lab_results(at):
+    return _open(at, "Lab results")
+
+
 def test_accepting_flagged_stories_shows_a_warning():
-    at = _lab_results(AppTest.from_file(APP, default_timeout=60).run())
+    at = _open(AppTest.from_file(APP, default_timeout=60).run(), "Purchase request")
     assert "accepted with" not in _texts(at.warning)
     _button(at, "Accept all stories").click().run()
     assert not at.exception
     warnings = _texts(at.warning)
-    assert "S8 was accepted with" in warnings  # "near real time": reviewer and Python flag it
-    assert "near real time" in warnings
+    assert "S4 was accepted with" in warnings  # the reviewer flags "a few days"
+    assert "few days" in warnings
     assert "needs-review" in warnings
-    assert "S2 was accepted" not in warnings  # no flags
+    assert "S1 was accepted" not in warnings  # no flags
 
 
 def test_export_offers_criteria_in_description():

@@ -89,6 +89,7 @@ class Rule(StrEnum):
     NO_VAGUE_WORDS = "no_vague_words"
     TRACEABLE = "traceable"
     NO_INVENTED_FACTS = "no_invented_facts"
+    CONSISTENT_WITH_SCOPE = "consistent_with_scope"
 
 
 class RuleVerdict(_Model):

@@ -8,18 +8,18 @@
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.478768702,
-    "prompt_tokens": 1416,
-    "prompt_time": 0.56235674,
-    "completion_tokens": 2280,
-    "completion_time": 4.771697671,
-    "total_tokens": 3696,
-    "total_time": 5.334054411,
+    "queue_time": 0.141098029,
+    "prompt_tokens": 908,
+    "prompt_time": 0.123338569,
+    "completion_tokens": 1591,
+    "completion_time": 3.363899191,
+    "total_tokens": 2499,
+    "total_time": 3.48723776,
     "completion_tokens_details": {
-      "reasoning_tokens": 697
+      "reasoning_tokens": 700
     }
   },
-  "recorded_utc": "2026-11-30T08:52:24+00:00",
+  "recorded_utc": "2026-11-30T09:29:19+00:00",
   "set": "02_procurement",
   "kind": "test_cases",
   "content": {
@@ -29,259 +29,138 @@
         "criterion_id": "S1-AC1",
         "title": "Prevent submission without budget code",
         "preconditions": [
-          "User is logged into the procurement system",
-          "User has opened the new purchase request form",
-          "All required fields except budget code are filled",
-          "At least one quote is attached"
+          "Online request form is displayed"
         ],
         "steps": [
+          "Leave the budget code field empty",
+          "Fill all other required fields (e.g., request description, amount)",
           "Click the Submit button"
         ],
-        "expected_result": "Submission is blocked and an error message \"Budget code is required\" is displayed."
+        "expected_result": "The system blocks the submission and shows a validation error indicating that a budget code is required"
       },
       {
         "id": "T2",
         "criterion_id": "S1-AC2",
-        "title": "Prevent submission without a quote",
+        "title": "Prevent submission without a quote attached",
         "preconditions": [
-          "User is logged into the procurement system",
-          "User has opened the new purchase request form",
-          "Budget code is entered",
-          "All other required fields are filled"
+          "Online request form is displayed"
         ],
         "steps": [
+          "Enter a valid budget code",
+          "Leave the quote attachment area empty",
+          "Fill all other required fields",
           "Click the Submit button"
         ],
-        "expected_result": "Submission is blocked and an error message \"At least one quote must be attached\" is displayed."
+        "expected_result": "The system blocks the submission and shows a validation error indicating that at least one quote must be attached"
       },
       {
         "id": "T3",
         "criterion_id": "S1-AC3",
-        "title": "Successful submission with budget code and quote",
+        "title": "Allow submission with budget code and quote",
         "preconditions": [
-          "User is logged into the procurement system",
-          "User has opened the new purchase request form",
-          "Budget code is entered",
-          "At least one quote is attached",
-          "All other required fields are filled"
+          "Online request form is displayed"
         ],
         "steps": [
+          "Enter a valid budget code (e.g., \"BC-12345\")",
+          "Attach a quote file (e.g., \"quote1.pdf\")",
+          "Fill all other required fields",
           "Click the Submit button"
         ],
-        "expected_result": "The request is saved and a confirmation message \"Purchase request submitted successfully\" is displayed."
+        "expected_result": "The system accepts the submission and creates the purchase request"
       },
       {
         "id": "T4",
         "criterion_id": "S1-AC4",
-        "title": "Request becomes available for approval workflow after successful submission",
+        "title": "Submitted request record contains budget code and quotes",
         "preconditions": [
-          "A purchase request has been submitted successfully as in T3"
+          "A purchase request has been successfully submitted with a budget code and at least one attached quote"
         ],
         "steps": [
-          "Check the approval workflow queue for the new request"
+          "Navigate to the request details page for the submitted request",
+          "Inspect the request record fields"
         ],
-        "expected_result": "The request appears in the approval workflow and is ready to be assigned to approvers."
+        "expected_result": "The request record displays the entered budget code and lists the attached quote file(s)"
       },
       {
         "id": "T5",
         "criterion_id": "S2-AC1",
-        "title": "Approval routing for amount under 5,000 EUR",
+        "title": "Approver list for amount under 5,000 EUR",
         "preconditions": [
-          "A purchase request is created with amount 4,999 EUR"
+          "Online request form is displayed"
         ],
         "steps": [
-          "Trigger the approval workflow start"
+          "Enter an amount of 4,999 EUR",
+          "Complete required fields and submit the request"
         ],
-        "expected_result": "Only the department head is assigned as the approver."
+        "expected_result": "The approval routing shows only the department head as an approver"
       },
       {
         "id": "T6",
         "criterion_id": "S2-AC2",
-        "title": "Approval routing for amount between 5,000 and 50,000 EUR",
+        "title": "Approver list for amount between 5,000 and 50,000 EUR",
         "preconditions": [
-          "A purchase request is created with amount 10,000 EUR"
+          "Online request form is displayed"
         ],
         "steps": [
-          "Trigger the approval workflow start"
+          "Enter an amount of 10,000 EUR",
+          "Complete required fields and submit the request"
         ],
-        "expected_result": "Both the department head and the finance controller are assigned as approvers."
+        "expected_result": "The approval routing shows the department head and the finance controller as approvers"
       },
       {
         "id": "T7",
         "criterion_id": "S2-AC3",
-        "title": "Approval routing for amount exceeding 50,000 EUR",
+        "title": "Approver list for amount over 50,000 EUR",
         "preconditions": [
-          "A purchase request is created with amount 60,000 EUR"
+          "Online request form is displayed"
         ],
         "steps": [
-          "Trigger the approval workflow start"
+          "Enter an amount of 75,000 EUR",
+          "Complete required fields and submit the request"
         ],
-        "expected_result": "The department head, finance controller, and managing director are assigned as approvers."
+        "expected_result": "The approval routing shows the department head, the finance controller, and the managing director as approvers"
       },
       {
         "id": "T8",
-        "criterion_id": "S2-AC4",
-        "title": "Sequential progression when multiple approvers are assigned",
+        "criterion_id": "S3-AC1",
+        "title": "Requester can view current request status",
         "preconditions": [
-          "A purchase request with amount 10,000 EUR (department head and finance controller assigned) is in the workflow"
+          "Requester is logged into the system",
+          "Requester has previously submitted a purchase request"
         ],
         "steps": [
-          "Department head records an approval",
-          "Observe the workflow state"
+          "Navigate to the \"My Requests\" section",
+          "Select the submitted request to view its details"
         ],
-        "expected_result": "The request moves to the finance controller as the next required approver."
+        "expected_result": "The request detail page displays the current status (e.g., \"Pending Approval\")"
       },
       {
         "id": "T9",
-        "criterion_id": "S3-AC1",
-        "title": "Requester views current status of their requests",
+        "criterion_id": "S4-AC1",
+        "title": "Automatic reminder after inactivity",
         "preconditions": [
-          "Requester is logged into the system",
-          "Requester has at least one submitted purchase request"
+          "A request is pending approval and assigned to an approver",
+          "No action has been taken by the approver"
         ],
         "steps": [
-          "Navigate to the request status page"
+          "Allow the defined inactivity period to elapse (e.g., 3 days)",
+          "Check the approver's email or notification inbox"
         ],
-        "expected_result": "The page lists each of the requester's requests with their current status (e.g., Pending, Approved, Rejected)."
+        "expected_result": "The system sends a reminder notification to the approver about the pending request"
       },
       {
         "id": "T10",
-        "criterion_id": "S3-AC2",
-        "title": "Status page reflects latest state after change",
-        "preconditions": [
-          "A request's status has changed (e.g., from Pending to Approved) while the requester is on the status page"
-        ],
-        "steps": [
-          "Refresh the status page"
-        ],
-        "expected_result": "The displayed status for the affected request is updated to the new state."
-      },
-      {
-        "id": "T11",
-        "criterion_id": "S4-AC1",
-        "title": "Reminder sent after configured delay for pending approval",
-        "preconditions": [
-          "A request is pending approval for an assigned approver",
-          "The configured reminder delay is 48 hours",
-          "48 hours have elapsed without any action"
-        ],
-        "steps": [
-          "System checks pending approvals"
-        ],
-        "expected_result": "A reminder notification is sent to the approver (e.g., email or in‑app alert)."
-      },
-      {
-        "id": "T12",
-        "criterion_id": "S4-AC2",
-        "title": "No further reminders after approver acts",
-        "preconditions": [
-          "A reminder has been sent for a pending request",
-          "The approver subsequently records an approval or rejection"
-        ],
-        "steps": [
-          "System evaluates pending reminders for the request"
-        ],
-        "expected_result": "No additional reminder notifications are sent for that request."
-      },
-      {
-        "id": "T13",
         "criterion_id": "S5-AC1",
-        "title": "Approver rejects request with reason",
+        "title": "Reject request with reason and notify requester",
         "preconditions": [
-          "Approver is logged in and viewing a pending purchase request"
+          "Approver is logged in and viewing a pending request"
         ],
         "steps": [
-          "Click the Reject button",
-          "Enter a textual reason (e.g., \"Budget exceeds limit\")",
+          "Click the \"Reject\" button",
+          "Enter a rejection reason (e.g., \"Insufficient budget\")",
           "Confirm the rejection"
         ],
-        "expected_result": "The request status changes to \"Rejected\" and the entered reason is stored with the request."
-      },
-      {
-        "id": "T14",
-        "criterion_id": "S5-AC2",
-        "title": "Requester sees rejection reason",
-        "preconditions": [
-          "A purchase request has been rejected as in T13",
-          "Requester is logged in and views the request details"
-        ],
-        "steps": [
-          "Open the rejected request"
-        ],
-        "expected_result": "The request details display the rejection reason provided by the approver."
-      },
-      {
-        "id": "T15",
-        "criterion_id": "S6-AC1",
-        "title": "Urgent flag applied on submission",
-        "preconditions": [
-          "Requester is creating a new purchase request",
-          "Requester marks the request as urgent (e.g., checks the 'Urgent' checkbox)"
-        ],
-        "steps": [
-          "Submit the request"
-        ],
-        "expected_result": "The system flags the request for expedited handling according to the urgent‑request policy."
-      },
-      {
-        "id": "T16",
-        "criterion_id": "S6-AC2",
-        "title": "Urgent request notification indicates priority",
-        "preconditions": [
-          "An urgent request has been submitted and is in the approval workflow"
-        ],
-        "steps": [
-          "Approvers receive their notification (email or in‑app)"
-        ],
-        "expected_result": "The notification clearly indicates that the request is urgent and should be acted on promptly."
-      },
-      {
-        "id": "T17",
-        "criterion_id": "S7-AC1",
-        "title": "Export approved request to ERP",
-        "preconditions": [
-          "A purchase request has been approved"
-        ],
-        "steps": [
-          "Run the scheduled export job"
-        ],
-        "expected_result": "The request data is transferred to the ERP system in the required format (e.g., XML or JSON)."
-      },
-      {
-        "id": "T18",
-        "criterion_id": "S7-AC2",
-        "title": "ERP acknowledges successful export",
-        "preconditions": [
-          "ERP integration is configured and an approved request is being exported as in T17"
-        ],
-        "steps": [
-          "Observe the response from the ERP system after the export"
-        ],
-        "expected_result": "The ERP system returns an acknowledgment of receipt without error."
-      },
-      {
-        "id": "T19",
-        "criterion_id": "S8-AC1",
-        "title": "Audit log records approval action",
-        "preconditions": [
-          "An approver records an approval or rejection on a purchase request"
-        ],
-        "steps": [
-          "System writes the audit entry"
-        ],
-        "expected_result": "The immutable audit log contains the approver's identity, action type (approve/reject), and timestamp."
-      },
-      {
-        "id": "T20",
-        "criterion_id": "S8-AC2",
-        "title": "Audit trail query returns complete history",
-        "preconditions": [
-          "Audit log contains entries for a specific request"
-        ],
-        "steps": [
-          "Auditor executes a query for the request's audit trail"
-        ],
-        "expected_result": "The system returns the full sequence of approvals and rejections with timestamps and user IDs."
+        "expected_result": "The request status changes to \"Rejected\", the reason is recorded, and the requester can view the rejection reason in the request details"
       }
     ]
   }

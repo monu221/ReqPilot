@@ -4,22 +4,22 @@
   "label": "Recorded model output",
   "model": "openai/gpt-oss-120b",
   "settings": {
-    "max_tokens": 8000,
+    "max_tokens": 6500,
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.053218332,
-    "prompt_tokens": 3161,
-    "prompt_time": 0.14220207,
-    "completion_tokens": 3382,
-    "completion_time": 7.096320452,
-    "total_tokens": 6543,
-    "total_time": 7.238522522,
+    "queue_time": 0.217478169,
+    "prompt_tokens": 2789,
+    "prompt_time": 0.116032294,
+    "completion_tokens": 3368,
+    "completion_time": 7.02788057,
+    "total_tokens": 6157,
+    "total_time": 7.143912864,
     "completion_tokens_details": {
-      "reasoning_tokens": 2078
+      "reasoning_tokens": 2447
     }
   },
-  "recorded_utc": "2026-11-30T08:48:10+00:00",
+  "recorded_utc": "2026-11-30T09:24:53+00:00",
   "set": "01_maintenance",
   "kind": "reviewer",
   "content": {
@@ -27,8 +27,8 @@
       {
         "story_id": "S1",
         "specific_role": {
-          "passed": false,
-          "reason": "role 'nurse' does not match 'nurses'"
+          "passed": true,
+          "reason": ""
         },
         "single_goal": {
           "passed": true,
@@ -47,6 +47,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -76,6 +80,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -101,8 +109,12 @@
           "reason": ""
         },
         "no_invented_facts": {
-          "passed": false,
-          "reason": "priority levels 'high' and 'normal' not mentioned in notes"
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -112,8 +124,8 @@
           "reason": ""
         },
         "single_goal": {
-          "passed": false,
-          "reason": "story contains two goals: view requests and view duration"
+          "passed": true,
+          "reason": ""
         },
         "testable_criteria": {
           "passed": true,
@@ -128,6 +140,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -157,13 +173,17 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
         "story_id": "S6",
         "specific_role": {
-          "passed": false,
-          "reason": "role 'nurse' does not match 'nurses'"
+          "passed": true,
+          "reason": ""
         },
         "single_goal": {
           "passed": true,
@@ -182,8 +202,12 @@
           "reason": ""
         },
         "no_invented_facts": {
-          "passed": false,
-          "reason": "notification delay 'five minutes' not in notes"
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -209,8 +233,12 @@
           "reason": ""
         },
         "no_invented_facts": {
-          "passed": false,
-          "reason": "average resolution time not mentioned in notes"
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       }
     ],
@@ -218,64 +246,58 @@
       {
         "id": "N1",
         "measurable": false,
-        "reason": "no numeric target or unit"
-      },
-      {
-        "id": "N2",
-        "measurable": false,
-        "reason": "downtime target not quantified"
-      },
-      {
-        "id": "N3",
-        "measurable": false,
-        "reason": "retention period not specified"
-      },
-      {
-        "id": "N4",
-        "measurable": false,
-        "reason": "response time not quantified"
+        "has_source": false,
+        "reason": "measure missing and source does not specify a numeric target"
       }
     ],
     "open_questions": [
       {
-        "question": "What priority levels (e.g., high, normal) should be used for life‑support versus non‑life‑support equipment?",
-        "related_story_ids": [
-          "S3"
-        ],
-        "topic": "priority"
-      },
-      {
-        "question": "In what unit and format should the open‑request duration be displayed on the dashboard?",
-        "related_story_ids": [
-          "S4"
-        ],
-        "topic": "duration display"
-      },
-      {
-        "question": "What retention period (e.g., 12 months, 5 years) is required for generated monthly management reports?",
-        "related_story_ids": [
-          "S7"
-        ],
-        "topic": "report retention"
-      },
-      {
-        "question": "Should nurses be allowed to edit or cancel a maintenance request after it has been submitted?",
-        "related_story_ids": [
-          "S1",
-          "S6"
-        ],
-        "topic": "request edit"
-      },
-      {
-        "question": "Is audit logging required for all changes to maintenance requests (creation, status updates, priority changes)?",
+        "question": "How long should maintenance request data be retained in the system?",
         "related_story_ids": [
           "S1",
           "S2",
           "S3",
           "S4",
-          "S6"
+          "S5",
+          "S6",
+          "S7"
         ],
-        "topic": "audit logging"
+        "topic": "Data retention"
+      },
+      {
+        "question": "What is the maximum acceptable response time for submitting a maintenance request from the ward PC?",
+        "related_story_ids": [
+          "S1"
+        ],
+        "topic": "Performance"
+      },
+      {
+        "question": "What is the process for handling duplicate maintenance requests submitted by the same nurse?",
+        "related_story_ids": [
+          "S1"
+        ],
+        "topic": "Duplicate handling"
+      },
+      {
+        "question": "What are the defined user roles and permissions for nurses, engineers, and the head of biomedical engineering within the system?",
+        "related_story_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7"
+        ],
+        "topic": "Roles and permissions"
+      },
+      {
+        "question": "What is the escalation procedure if a high‑priority (life‑support) request remains open beyond a certain time frame?",
+        "related_story_ids": [
+          "S2",
+          "S4"
+        ],
+        "topic": "Escalation"
       }
     ]
   }

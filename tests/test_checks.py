@@ -199,3 +199,46 @@ def test_gold_lab_results_flags_unmeasured_latency_only():
         (Check.UNMEASURED_NON_FUNCTIONAL, "N2"),
         (Check.NO_SOURCE, "N2"),
     ]
+
+
+# --- numbers written as words and decided boundaries --------------------------------------
+
+
+def test_number_word_not_in_notes_fails():
+    req = Requirements(stories=[_story()], criteria=[_ac(then="it is retried after five minutes")])
+    findings = run_checks(req, NOTES)
+    assert [(f.check, f.item_id) for f in findings] == [(Check.UNKNOWN_NUMBER, "S1-AC1")]
+    assert "five" in findings[0].message
+
+
+def test_number_word_matches_digits_in_the_notes():
+    notes = split_notes("- remind the approver after 5 days")
+    req = Requirements(
+        stories=[_story(sources=(1,))], criteria=[_ac(then="a reminder after five days")]
+    )
+    assert _checks(req, notes) == []
+    assert numbers_in("twenty-five, ten and a dozen") == {"10", "12"}  # hyphenated: not parsed
+
+
+def test_one_is_not_read_as_a_number():
+    req = Requirements(stories=[_story()], criteria=[_ac(then="one request is saved")])
+    assert _checks(req) == []
+
+
+@pytest.mark.parametrize(
+    "then", ["amounts of 5,000 EUR inclusive need one approval", "at most 5,000 EUR is allowed"]
+)
+def test_boundary_word_not_in_notes_fails(then):
+    req = Requirements(stories=[_story()], criteria=[_ac(then=then)])
+    assert _checks(req) == [(Check.UNSUPPORTED_BOUNDARY, "S1-AC1")]
+
+
+def test_boundary_word_in_the_notes_passes():
+    notes = split_notes("- at least one quote is attached")
+    req = Requirements(stories=[_story()], criteria=[_ac(then="at least one quote is attached")])
+    assert _checks(req, notes) == []
+
+
+def test_boundary_and_number_words_are_skipped_without_notes():
+    req = Requirements(stories=[_story()], criteria=[_ac(then="at most five items")])
+    assert run_checks(req) == []

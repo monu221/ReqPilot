@@ -250,7 +250,9 @@ for n in req.non_functional:
         st.markdown(f"**Measure:** {n.measure or '_none given_'}  \n**Sources:** "
                     + ", ".join(f"[{s}]" for s in n.source_sentences))  # fmt: skip
         if verdict:
-            st.markdown(f"**Reviewer:** {'measurable' if verdict.measurable else 'not measurable'}"
+            measured = "measurable" if verdict.measurable else "not measurable"
+            sourced = "source sentence found" if verdict.has_source else "no source sentence"
+            st.markdown(f"**Reviewer:** {measured}, {sourced}"
                         + (f" — {verdict.reason}" if verdict.reason else ""))  # fmt: skip
         for f in by_item.get(n.id, []):
             st.warning(f"Python check: {f.message}")

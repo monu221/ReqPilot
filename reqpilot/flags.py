@@ -30,8 +30,10 @@ def unresolved_flags(
             if not v.passed
         ]
     nfr = review.non_functional.get(item_id) if review else None
-    if nfr and not nfr.measurable:
-        flags.append(f"Reviewer: not measurable. {nfr.reason}".rstrip(". ") + stale)
+    if nfr and not (nfr.measurable and nfr.has_source):
+        problems = [p for p, ok in (("not measurable", nfr.measurable),
+                                    ("no source sentence", nfr.has_source)) if not ok]  # fmt: skip
+        flags.append(f"Reviewer: {', '.join(problems)}. {nfr.reason}".rstrip(". ") + stale)
     own = {item_id} | {c.id for c in req.criteria_for(item_id)}
     flags += [f"Python check ({f.item_id}): {f.message}" for f in findings if f.item_id in own]
     return flags

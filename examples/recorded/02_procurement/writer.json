@@ -4,22 +4,22 @@
   "label": "Recorded model output",
   "model": "openai/gpt-oss-120b",
   "settings": {
-    "max_tokens": 8000,
+    "max_tokens": 6500,
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.216820192,
-    "prompt_tokens": 1440,
-    "prompt_time": 0.077417069,
-    "completion_tokens": 4764,
-    "completion_time": 9.965334271,
-    "total_tokens": 6204,
-    "total_time": 10.04275134,
+    "queue_time": 0.022946755,
+    "prompt_tokens": 2046,
+    "prompt_time": 0.100290128,
+    "completion_tokens": 3719,
+    "completion_time": 7.877861494,
+    "total_tokens": 5765,
+    "total_time": 7.978151622,
     "completion_tokens_details": {
-      "reasoning_tokens": 2306
+      "reasoning_tokens": 2379
     }
   },
-  "recorded_utc": "2026-11-30T08:50:11+00:00",
+  "recorded_utc": "2026-11-30T09:27:08+00:00",
   "set": "02_procurement",
   "kind": "writer",
   "content": {
@@ -27,18 +27,17 @@
       {
         "id": "S1",
         "role": "procurement manager",
-        "goal": "to submit purchase requests via an online form with required budget code and at least one quote",
-        "benefit": "ensures request completeness and reduces manual processing",
+        "goal": "an online request form with required budget code and at least one quote",
+        "benefit": "requests are complete and include necessary information",
         "source_sentences": [
-          5,
           6
         ]
       },
       {
         "id": "S2",
         "role": "finance controller",
-        "goal": "to route purchase request approvals based on the request amount",
-        "benefit": "ensures the correct approvers are involved for each spending level",
+        "goal": "approval routing based on amount",
+        "benefit": "requests are approved by the correct authorities",
         "source_sentences": [
           7,
           8,
@@ -49,17 +48,17 @@
       {
         "id": "S3",
         "role": "requester",
-        "goal": "to view the status of my purchase request at any time",
-        "benefit": "provides transparency and reduces uncertainty",
+        "goal": "to see the status of their request at any time",
+        "benefit": "they know progress and can follow up",
         "source_sentences": [
           12
         ]
       },
       {
         "id": "S4",
-        "role": "approver",
-        "goal": "to receive a reminder if I have not acted on a pending request after a configured delay",
-        "benefit": "helps keep approvals timely",
+        "role": "finance controller",
+        "goal": "automatic reminder to approvers after a few days of inactivity",
+        "benefit": "approvals are processed promptly",
         "source_sentences": [
           13
         ]
@@ -67,37 +66,10 @@
       {
         "id": "S5",
         "role": "approver",
-        "goal": "to reject a purchase request while providing a reason",
-        "benefit": "gives requesters clear feedback on why a request was denied",
+        "goal": "to reject a request with a reason",
+        "benefit": "requester receives an explanation for rejection",
         "source_sentences": [
           14
-        ]
-      },
-      {
-        "id": "S6",
-        "role": "procurement manager",
-        "goal": "to flag urgent purchase requests for faster approval",
-        "benefit": "allows critical items to be obtained more quickly",
-        "source_sentences": [
-          15
-        ]
-      },
-      {
-        "id": "S7",
-        "role": "IT",
-        "goal": "to export approved purchase requests to the ERP system",
-        "benefit": "integrates procurement data with existing enterprise processes",
-        "source_sentences": [
-          16
-        ]
-      },
-      {
-        "id": "S8",
-        "role": "finance controller",
-        "goal": "to maintain an audit trail of who approved what and when",
-        "benefit": "supports compliance and traceability",
-        "source_sentences": [
-          17
         ]
       }
     ],
@@ -105,232 +77,113 @@
       {
         "id": "S1-AC1",
         "story_id": "S1",
-        "given": "a user fills the online request form",
-        "when": "they attempt to submit without a budget code",
-        "then": "the system prevents submission and shows an error \"Budget code is required\""
+        "given": "the online request form is displayed",
+        "when": "the requester attempts to submit without a budget code",
+        "then": "the system prevents submission"
       },
       {
         "id": "S1-AC2",
         "story_id": "S1",
-        "given": "a user fills the online request form",
-        "when": "they attempt to submit without attaching at least one quote",
-        "then": "the system prevents submission and shows an error \"At least one quote must be attached\""
+        "given": "the online request form is displayed",
+        "when": "the requester attempts to submit without attaching at least one quote",
+        "then": "the system prevents submission"
       },
       {
         "id": "S1-AC3",
         "story_id": "S1",
-        "given": "a user provides both a budget code and at least one quote",
-        "when": "they submit the form",
-        "then": "the request is saved and a confirmation message is displayed"
+        "given": "the online request form is displayed",
+        "when": "the requester provides a budget code and attaches at least one quote",
+        "then": "the system allows submission"
       },
       {
         "id": "S1-AC4",
         "story_id": "S1",
-        "given": "the form is submitted successfully",
-        "when": "the request is stored in the system",
-        "then": "it becomes available for the approval workflow"
+        "given": "the request is submitted",
+        "when": "the system processes the submission",
+        "then": "the request record includes the budget code and attached quote(s)"
       },
       {
         "id": "S2-AC1",
         "story_id": "S2",
-        "given": "a purchase request amount is less than 5,000 EUR",
-        "when": "the approval workflow starts",
-        "then": "only the department head is assigned as approver"
+        "given": "a purchase request amount is under 5,000 EUR",
+        "when": "the request is submitted",
+        "then": "only the department head is listed as an approver"
       },
       {
         "id": "S2-AC2",
         "story_id": "S2",
-        "given": "a purchase request amount is between 5,000 EUR and 50,000 EUR inclusive",
-        "when": "the approval workflow starts",
-        "then": "the department head and the finance controller are assigned as approvers"
+        "given": "a purchase request amount is between 5,000 and 50,000 EUR",
+        "when": "the request is submitted",
+        "then": "the department head and the finance controller are listed as approvers"
       },
       {
         "id": "S2-AC3",
         "story_id": "S2",
-        "given": "a purchase request amount exceeds 50,000 EUR",
-        "when": "the approval workflow starts",
-        "then": "the department head, finance controller, and managing director are assigned as approvers"
-      },
-      {
-        "id": "S2-AC4",
-        "story_id": "S2",
-        "given": "multiple approvers are assigned",
-        "when": "an approver records an approval",
-        "then": "the request proceeds to the next required approver, if any"
+        "given": "a purchase request amount is over 50,000 EUR",
+        "when": "the request is submitted",
+        "then": "the department head, the finance controller, and the managing director are listed as approvers"
       },
       {
         "id": "S3-AC1",
         "story_id": "S3",
-        "given": "a requester is logged into the system",
-        "when": "they open the request status page",
-        "then": "they see the current status of each of their requests"
-      },
-      {
-        "id": "S3-AC2",
-        "story_id": "S3",
-        "given": "a request has changed status",
-        "when": "the requester refreshes the status page",
-        "then": "the displayed status reflects the latest state"
+        "given": "the requester is logged into the system",
+        "when": "they view their submitted request",
+        "then": "they see the current status of the request"
       },
       {
         "id": "S4-AC1",
         "story_id": "S4",
-        "given": "a request is pending approval",
-        "when": "the assigned approver has not acted for the configured reminder delay",
-        "then": "the system sends a reminder notification to that approver"
-      },
-      {
-        "id": "S4-AC2",
-        "story_id": "S4",
-        "given": "a reminder has been sent for a pending request",
-        "when": "the approver later takes an approval or rejection action",
-        "then": "no further reminders are sent for that request"
+        "given": "an approver has a pending request with no action taken",
+        "when": "the defined period of inactivity passes",
+        "then": "the system sends a reminder to the approver"
       },
       {
         "id": "S5-AC1",
         "story_id": "S5",
-        "given": "an approver views a pending request",
-        "when": "they choose to reject and enter a textual reason",
-        "then": "the request status becomes \"Rejected\" and the reason is stored with the request"
-      },
-      {
-        "id": "S5-AC2",
-        "story_id": "S5",
-        "given": "a request has been rejected",
-        "when": "the requester views the request details",
-        "then": "they see the rejection reason provided by the approver"
-      },
-      {
-        "id": "S6-AC1",
-        "story_id": "S6",
-        "given": "a requester marks a request as urgent",
-        "when": "the request is submitted",
-        "then": "the system flags the request for expedited handling according to the urgent‑request policy"
-      },
-      {
-        "id": "S6-AC2",
-        "story_id": "S6",
-        "given": "an urgent request is in the workflow",
-        "when": "approvers receive notifications",
-        "then": "the notification indicates the request is urgent and should be acted on promptly"
-      },
-      {
-        "id": "S7-AC1",
-        "story_id": "S7",
-        "given": "a purchase request has been approved",
-        "when": " the export job runs",
-        "then": "the request data is transferred to the ERP system in the required format"
-      },
-      {
-        "id": "S7-AC2",
-        "story_id": "S7",
-        "given": "the ERP integration is configured",
-        "when": "an approved request is exported",
-        "then": "the ERP system acknowledges receipt without error"
-      },
-      {
-        "id": "S8-AC1",
-        "story_id": "S8",
-        "given": "any approver performs an approval or rejection action",
-        "when": "the action is recorded",
-        "then": "the system logs the approver identity, action type, and timestamp in an immutable audit log"
-      },
-      {
-        "id": "S8-AC2",
-        "story_id": "S8",
-        "given": "an auditor queries the audit trail for a request",
-        "when": "the query is executed",
-        "then": "the system returns the complete sequence of approvals/rejections with timestamps and user IDs"
+        "given": "an approver is viewing a pending request",
+        "when": "they choose to reject the request and provide a reason",
+        "then": "the request status becomes rejected, the reason is recorded, and the requester can see the reason"
       }
     ],
     "open_questions": [
       {
         "id": "Q1",
+        "topic": "boundary at 5,000 EUR",
+        "question": "Should a request with an amount exactly 5,000 EUR be treated as 'under 5,000 EUR' or as part of the '5,000 to 50,000 EUR' range?",
+        "related_story_ids": [
+          "S2"
+        ]
+      },
+      {
+        "id": "Q2",
+        "topic": "boundary at 50,000 EUR",
+        "question": "Should a request with an amount exactly 50,000 EUR be treated as within the '5,000 to 50,000 EUR' range or as 'over 50,000 EUR'?",
+        "related_story_ids": [
+          "S2"
+        ]
+      },
+      {
+        "id": "Q3",
         "topic": "reminder delay",
-        "question": "After how many days of inactivity should the system send a reminder to an approver?",
+        "question": "How many days constitute 'a few days' after which a reminder should be sent to an approver?",
         "related_story_ids": [
           "S4"
         ]
       },
       {
-        "id": "Q2",
-        "topic": "definition of urgent request",
-        "question": "What criteria or flag should be used to identify a purchase request as 'urgent'?",
-        "related_story_ids": [
-          "S6"
-        ]
-      },
-      {
-        "id": "Q3",
-        "topic": "ERP integration details",
-        "question": "Which ERP system is used and what data format or API is required for exporting approved requests?",
-        "related_story_ids": [
-          "S7"
-        ]
-      },
-      {
         "id": "Q4",
-        "topic": "system availability",
-        "question": "What availability target (e.g., 99.9% uptime) is required for the purchase request system?",
+        "topic": "definition of urgent",
+        "question": "What criteria define an 'urgent' purchase request and how should urgent requests be prioritized for faster approval?",
         "related_story_ids": []
       },
       {
         "id": "Q5",
-        "topic": "security requirements",
-        "question": "What security standards (e.g., encryption, authentication) must the system comply with?",
+        "topic": "ERP export method",
+        "question": "What format and integration method should be used to export approved requests to the ERP system?",
         "related_story_ids": []
-      },
-      {
-        "id": "Q6",
-        "topic": "audit log retention",
-        "question": "How long must audit trail records be retained?",
-        "related_story_ids": [
-          "S8"
-        ]
-      },
-      {
-        "id": "Q7",
-        "topic": "performance expectations",
-        "question": "What is the maximum acceptable response time for submitting a purchase request?",
-        "related_story_ids": [
-          "S1"
-        ]
       }
     ],
-    "non_functional": [
-      {
-        "id": "N1",
-        "category": "availability",
-        "statement": "The system should meet the required availability target.",
-        "measure": "",
-        "source_sentences": []
-      },
-      {
-        "id": "N2",
-        "category": "security",
-        "statement": "The system must comply with the organization’s security standards.",
-        "measure": "",
-        "source_sentences": []
-      },
-      {
-        "id": "N3",
-        "category": "retention",
-        "statement": "Audit trail records must be retained for the required period.",
-        "measure": "",
-        "source_sentences": [
-          17
-        ]
-      },
-      {
-        "id": "N4",
-        "category": "performance",
-        "statement": "Submitting a purchase request should complete within the acceptable response time.",
-        "measure": "",
-        "source_sentences": [
-          6
-        ]
-      }
-    ],
+    "non_functional": [],
     "out_of_scope": []
   }
 }

@@ -130,12 +130,26 @@ def test_bundled_example_runs_end_to_end_without_a_key(no_network, name):
     assert "not real model output" not in export.workspace_markdown(ws)
 
 
-def test_recorded_sets_keep_known_real_faults():
-    """Faults the real output had when recorded (2026-11-30); see docs/plan.md. If a
-    re-recording fixes them, update this test and the evaluation notes together."""
-    ws = workflow.start(load_example("03_lab_results").notes, load_example("03_lab_results"))
+@pytest.mark.parametrize("name", NAMES)
+def test_recordings_keep_what_prompt_tuning_round_1_achieved(name):
+    """State of the recordings made with the round-1 prompts (2026-11-30, docs/plan.md
+    decision 11). If a re-recording changes it, update this test and the plan together."""
+    ws = workflow.start(load_example(name).notes, load_example(name))
     workflow.write_and_review(ws)
-    findings = {(f.item_id, f.check.value) for f in ws.findings()}
-    assert ("S8-AC1", "unmeasured_performance") in findings  # "near real time"
-    assert not ws.review.results["S8"].passed  # the reviewer agrees
-    assert "N5" in {f.item_id for f in ws.findings() if f.check.value == "no_source"}
+    checks = {f.check.value for f in ws.findings()}
+    assert not checks & {"unknown_number", "unsupported_boundary", "no_source", "vague_word"}
+    assert all(n.source_sentences for n in ws.req.non_functional)
+
+
+def test_known_real_faults_in_the_recordings():
+    """Faults the round-1 output still has; the evaluation will count them."""
+    review = _review("02_procurement")
+    assert not review.results["S4"].passed  # "a few days": the reviewer flags it
+    lab = _review("03_lab_results")
+    assert "S3" in lab.results  # critical results by phone written as a story, not out of scope
+
+
+def _review(name):
+    ws = workflow.start(load_example(name).notes, load_example(name))
+    workflow.write_and_review(ws)
+    return ws.review

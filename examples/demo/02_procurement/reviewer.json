@@ -31,6 +31,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -56,6 +60,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -85,6 +93,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -112,6 +124,10 @@
         "no_invented_facts": {
           "passed": false,
           "reason": "'3 working days' is not in the notes; Marc only said 'after a few days'."
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -137,6 +153,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -166,6 +186,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -193,6 +217,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -218,6 +246,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }

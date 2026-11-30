@@ -25,6 +25,7 @@ class Check(StrEnum):
     UNKNOWN_NUMBER = "unknown_number"
     NO_SOURCE = "no_source"
     UNMEASURED_NON_FUNCTIONAL = "unmeasured_non_functional"
+    UNSUPPORTED_BOUNDARY = "unsupported_boundary"
 
 
 class Finding(BaseModel):
@@ -50,6 +51,18 @@ _MEASURE = re.compile(
 )
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:[,.]\d+)*(?![\w])")
 
+# Numbers written as words. "one" is left out: it is mostly a pronoun ("one or more").
+_UNITS = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+          "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+          "nineteen"]  # fmt: skip
+_TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+_NUMBER_WORDS = (
+    {w: str(i) for i, w in enumerate(_UNITS, start=2)}
+    | {w: str(i * 10) for i, w in enumerate(_TENS, start=2)}
+    | {"zero": "0", "dozen": "12", "hundred": "100", "thousand": "1000"}
+)
+_NUMBER_WORD = re.compile(rf"(?<![\w-])(?:{'|'.join(_NUMBER_WORDS)})(?![\w-])", re.I)
+
 
 def _normalise_number(raw: str) -> str:
     # "5,000" and "5000" are the same; "2.5" keeps its decimal point.
@@ -59,7 +72,18 @@ def _normalise_number(raw: str) -> str:
 
 
 def numbers_in(text: str) -> set[str]:
-    return {_normalise_number(m) for m in _NUMBER.findall(text)}
+    """Numbers in `text`, normalised; number words count too ("five" is "5")."""
+    return set(number_mentions(text))
+
+
+def number_mentions(text: str) -> dict[str, str]:
+    """Normalised number -> how the text first writes it ("5" -> "five")."""
+    found: dict[str, str] = {}
+    for m in _NUMBER.findall(text):
+        found.setdefault(_normalise_number(m), m)
+    for m in _NUMBER_WORD.findall(text):
+        found.setdefault(_NUMBER_WORDS[m.lower()], m.lower())
+    return found
 
 
 def has_measure(text: str) -> bool:
@@ -114,20 +138,32 @@ def run_checks(
         findings.append(Finding(check=check, item_id=item_id, story_id=story_id, message=message))
 
     note_numbers: set[str] | None = None
+    note_boundaries: set[str] = set()
     if sentences is not None:
         note_numbers = set().union(*(numbers_in(s.text) for s in sentences))
+        note_boundaries = set().union(*(_found(cfg.boundary_words, s.text) for s in sentences))
     valid_sources = {s.number for s in sentences} if sentences is not None else set()
 
     def number_check(item_id: str, story_id: str | None, text: str) -> None:
         if note_numbers is None:
             return
-        unknown = sorted(numbers_in(text) - note_numbers, key=lambda n: (len(n), n))
+        mentions = number_mentions(text)
+        unknown = sorted(set(mentions) - note_numbers, key=lambda n: (len(n), n))
         if unknown:
             add(
                 Check.UNKNOWN_NUMBER,
                 item_id,
                 story_id,
-                f"number(s) not in the notes, possibly invented: {', '.join(unknown)}",
+                "number(s) not in the notes, possibly invented: "
+                + ", ".join(mentions[n] for n in unknown),
+            )
+        boundary = [w for w in _found(cfg.boundary_words, text) if w not in note_boundaries]
+        if boundary:
+            add(
+                Check.UNSUPPORTED_BOUNDARY,
+                item_id,
+                story_id,
+                f"boundary {_quote(boundary)} not in the notes; the notes may leave it open",
             )
 
     def source_check(item_id: str, story_id: str | None, kind: str, cited: list[int]) -> None:

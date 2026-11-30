@@ -8,18 +8,18 @@
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.287471306,
-    "prompt_tokens": 3084,
-    "prompt_time": 0.146321009,
-    "completion_tokens": 3418,
-    "completion_time": 7.138329373,
-    "total_tokens": 6502,
-    "total_time": 7.284650382,
+    "queue_time": 0.285282481,
+    "prompt_tokens": 2680,
+    "prompt_time": 0.144359285,
+    "completion_tokens": 3167,
+    "completion_time": 6.612800343,
+    "total_tokens": 5847,
+    "total_time": 6.757159628,
     "completion_tokens_details": {
-      "reasoning_tokens": 2437
+      "reasoning_tokens": 1861
     }
   },
-  "recorded_utc": "2026-11-30T08:54:45+00:00",
+  "recorded_utc": "2026-11-30T09:31:35+00:00",
   "set": "03_lab_results",
   "kind": "reviewer",
   "content": {
@@ -39,14 +39,18 @@
           "reason": ""
         },
         "no_vague_words": {
-          "passed": false,
-          "reason": "promptly"
+          "passed": true,
+          "reason": ""
         },
         "traceable": {
           "passed": true,
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -76,6 +80,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -101,6 +109,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -130,6 +142,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -155,6 +171,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -184,6 +204,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -211,31 +235,8 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
-        }
-      },
-      {
-        "story_id": "S8",
-        "specific_role": {
-          "passed": true,
-          "reason": ""
         },
-        "single_goal": {
-          "passed": true,
-          "reason": ""
-        },
-        "testable_criteria": {
-          "passed": false,
-          "reason": "near real time"
-        },
-        "no_vague_words": {
-          "passed": false,
-          "reason": "near real time"
-        },
-        "traceable": {
-          "passed": true,
-          "reason": ""
-        },
-        "no_invented_facts": {
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -245,65 +246,60 @@
       {
         "id": "N1",
         "measurable": true,
+        "has_source": true,
         "reason": ""
       },
       {
         "id": "N2",
         "measurable": false,
-        "reason": "no numeric latency defined"
-      },
-      {
-        "id": "N3",
-        "measurable": false,
-        "reason": "no quantitative measure of loss prevention or retry timing"
-      },
-      {
-        "id": "N4",
-        "measurable": false,
-        "reason": "no metric provided"
-      },
-      {
-        "id": "N5",
-        "measurable": false,
-        "reason": "no retention period specified"
+        "has_source": true,
+        "reason": ""
       }
     ],
     "open_questions": [
       {
-        "question": "How should corrected lab results be represented in the FHIR update (which resource type and elements) to ensure proper replacement in NHX?",
+        "question": "What is the exact FHIR resource profile and required elements for lab results sent to NHX?",
         "related_story_ids": [
+          "S1",
           "S2"
         ],
-        "topic": "corrected result representation"
+        "topic": "technical"
       },
       {
-        "question": "What mechanism will be used to generate and place phone‑call notifications for critical results (e.g., integration with PBX or VoIP)?",
+        "question": "How are authentication tokens obtained, refreshed, and stored securely for communication with NHX?",
+        "related_story_ids": [
+          "S5"
+        ],
+        "topic": "security"
+      },
+      {
+        "question": "What is the process for de‑duplicating messages if a retry occurs after NHX becomes available?",
+        "related_story_ids": [
+          "S6"
+        ],
+        "topic": "operational"
+      },
+      {
+        "question": "What monitoring and alerting mechanisms are required for message rejections and retry failures?",
+        "related_story_ids": [
+          "S6",
+          "S7"
+        ],
+        "topic": "operations"
+      },
+      {
+        "question": "What time window defines the morning peak for result volume handling?",
+        "related_story_ids": [
+          "N1"
+        ],
+        "topic": "performance"
+      },
+      {
+        "question": "What is the fallback procedure if a phone call for a critical result cannot be completed?",
         "related_story_ids": [
           "S3"
         ],
-        "topic": "critical result notification"
-      },
-      {
-        "question": "How should the system handle cases where the patient consent flag is missing or indeterminate in the HIS?",
-        "related_story_ids": [
-          "S4"
-        ],
-        "topic": "consent handling"
-      },
-      {
-        "question": "What are the expected maximum concurrent message throughput during the morning peak (e.g., messages per minute) to meet volume requirements?",
-        "related_story_ids": [
-          "S1"
-        ],
-        "topic": "peak throughput"
-      },
-      {
-        "question": "What specific audit‑log fields are required for replacement and rejection handling to satisfy compliance?",
-        "related_story_ids": [
-          "S2",
-          "S7"
-        ],
-        "topic": "audit logging"
+        "topic": "clinical"
       }
     ]
   }

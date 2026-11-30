@@ -34,6 +34,17 @@ checks:                              # Python checks, method.md section 3
     - near real time
     - real time
     - responsive
+  boundary_words:                    # flagged when the notes do not use them: a decided boundary
+    - inclusive
+    - exclusive
+    - at least
+    - at most
+    - or more
+    - or less
+    - or fewer
+    - no more than
+    - no less than
+    - no later than
   action_verbs:                      # a goal with "and" followed by one of these has two goals
     - add
     - approve

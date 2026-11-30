@@ -31,6 +31,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -56,6 +60,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -85,6 +93,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -110,6 +122,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -139,6 +155,10 @@
         "no_invented_facts": {
           "passed": true,
           "reason": ""
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       },
       {
@@ -164,6 +184,10 @@
           "reason": ""
         },
         "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        },
+        "consistent_with_scope": {
           "passed": true,
           "reason": ""
         }
@@ -193,6 +217,10 @@
         "no_invented_facts": {
           "passed": false,
           "reason": "'within 5 working days of month end' is not in the notes."
+        },
+        "consistent_with_scope": {
+          "passed": true,
+          "reason": ""
         }
       }
     ],
@@ -200,6 +228,7 @@
       {
         "id": "N1",
         "measurable": false,
+        "has_source": true,
         "reason": "No downtime figure is given."
       }
     ],
