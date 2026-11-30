@@ -34,10 +34,16 @@ GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 GROQ_TIMEOUT_S = 120.0
 API_KEY_NAME = "GROQ_API_KEY"
 FAKE_LABEL = "FAKE: hand-written demo data, not real model output"
+RECORDED_LABEL = "Recorded model output"
 
 
 class LlmError(Exception):
-    """Base class; `str(e)` is a message for the user."""
+    """Base class; `str(e)` is a message for the user.
+
+    `detail` holds what the API said about a failed request (see `error_detail`), for
+    diagnosis. It never contains the API key."""
+
+    detail: dict[str, Any] | None = None
 
 
 class OutputError(LlmError):
@@ -202,6 +208,9 @@ def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
     def clean(node: Any) -> Any:
         if isinstance(node, dict):
             out = {k: clean(v) for k, v in node.items() if k not in _UNSUPPORTED}
+            if isinstance(node.get("properties"), dict):
+                # Field names are not keywords: a field called "title" must stay.
+                out["properties"] = {k: clean(v) for k, v in node["properties"].items()}
             if out.get("type") == "object" and "properties" in out:
                 out["required"] = list(out["properties"])
                 out["additionalProperties"] = False
@@ -242,7 +251,65 @@ def _wait_text(retry_after: str | None) -> str:
     return f"Try again in about {round(seconds / 3600)} h."
 
 
+def error_detail(response: httpx2.Response) -> dict[str, Any]:
+    """The diagnostic parts of an error response: status, code, message and, for
+    `json_validate_failed`, the model's rejected output (`failed_generation`)."""
+    try:
+        error = response.json().get("error") or {}
+    except (ValueError, AttributeError):
+        error = {"message": response.text[:2000]}
+    if not isinstance(error, dict):
+        error = {"message": str(error)}
+    return {
+        "status": response.status_code,
+        "code": error.get("code"),
+        "type": error.get("type"),
+        "message": error.get("message"),
+        "failed_generation": error.get("failed_generation"),
+    }
+
+
+ERROR_DIR = REPO_ROOT / "var" / "llm_errors"  # git-ignored
+
+
+def save_error_detail(
+    e: LlmError, label: str = "error", out_dir: Path | None = None, key: str | None = None
+) -> Path | None:
+    """Write `e.detail` to a JSON file in var/llm_errors (git-ignored) and return its path.
+
+    Returns None if there is nothing to save. The API key, if it somehow appears in the
+    text, is replaced by "[redacted]" before anything is written."""
+    if not e.detail:
+        return None
+    text = json.dumps(
+        {"label": label, "saved_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+         "error": str(e), **e.detail},
+        indent=2, ensure_ascii=False,
+    )  # fmt: skip
+    for secret in {k for k in (key, api_key_or_none()) if k}:
+        text = text.replace(secret, "[redacted]")
+    out_dir = out_dir or ERROR_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    path = out_dir / f"{stamp}_{label}.json"
+    path.write_text(text + "\n", encoding="utf-8")
+    return path
+
+
+def api_key_or_none() -> str | None:
+    try:
+        return api_key()
+    except Exception:
+        return None
+
+
 def _groq_error(response: httpx2.Response) -> LlmError:
+    err = _groq_error_kind(response)
+    err.detail = error_detail(response)
+    return err
+
+
+def _groq_error_kind(response: httpx2.Response) -> LlmError:
     status = response.status_code
     try:
         error = response.json().get("error") or {}
@@ -268,7 +335,14 @@ def _groq_error(response: httpx2.Response) -> LlmError:
     if status == 403:
         return LlmUnavailable("The API key may not use this model.")
     if status == 400 and error.get("code") == "json_validate_failed":
+        if "max completion tokens" in str(error.get("message", "")).lower():
+            return OutputError(["the answer was cut off (max_tokens in config.yaml)"])
         return OutputError(["the answer did not match the required format"])
+    if status == 413 and error.get("code") == "rate_limit_exceeded":
+        return LlmUnavailable(
+            "The request is larger than the free Groq tier allows per minute (the notes plus "
+            "max_tokens in config.yaml). Try shorter notes or a lower max_tokens."
+        )
     if status in (400, 404, 413, 422):
         return LlmUnavailable(f"The API rejected the request ({status}).")
     return LlmUnavailable(f"The API returned an error ({status}). Try again.")
@@ -297,24 +371,52 @@ def complete[T: BaseModel](
     if response.status_code != 200:
         raise _groq_error(response)
     try:
-        choice = response.json()["choices"][0]
+        body = response.json()
+        choice = body["choices"][0]
         message = choice["message"]
     except (ValueError, KeyError, IndexError, TypeError) as e:
         raise LlmUnavailable("The API returned an unreadable response. Try again.") from e
-    if message.get("refusal"):
-        raise OutputError(["the model declined to process this text"])
-    if choice.get("finish_reason") == "length":
-        raise OutputError(["the answer was cut off (max_tokens in config.yaml)"])
     content = message.get("content")
+
+    def output_error(reasons: list[str]) -> OutputError:
+        err = OutputError(reasons)
+        err.detail = {
+            "status": response.status_code,
+            "code": choice.get("finish_reason"),
+            "type": "output",
+            "message": "; ".join(reasons),
+            "failed_generation": content,
+            "usage": body.get("usage"),
+        }
+        return err
+
+    if message.get("refusal"):
+        raise output_error(["the model declined to process this text"])
+    if choice.get("finish_reason") == "length":
+        raise output_error(["the answer was cut off (max_tokens in config.yaml)"])
     if not content:
-        raise OutputError(["the model gave no answer"])
+        raise output_error(["the model gave no answer"])
     try:
         return schema.model_validate_json(content)
     except ValidationError as e:
-        raise OutputError(_messages(e)) from e
+        raise output_error(_messages(e)) from e
 
 
-# --------------------------------------------------------------------------- fakes
+# --------------------------------------------------------------------------- stored answers
+
+
+def load_recorded(path: Path) -> dict[str, Any]:
+    """A real recorded answer (scripts/record_examples.py). Refuses fakes and files that
+    are not marked as live recordings."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        data.get("fake") is not False
+        or data.get("source") != "live"
+        or data.get("label") != RECORDED_LABEL
+        or not isinstance(data.get("content"), dict)
+    ):
+        raise ValueError(f"{path} is not marked as a recording of real model output")
+    return data
 
 
 def load_fake(path: Path) -> dict[str, Any]:
@@ -361,3 +463,13 @@ class FakeTransport(httpx2.BaseTransport):
             http = r["http"]
             return httpx2.Response(http["status"], json=http["body"], headers=http.get("headers"))
         return httpx2.Response(200, json=groq_body(r["content"], r.get("finish_reason", "stop")))
+
+
+class ReplayTransport(FakeTransport):
+    """Answers requests in order with recorded answers (see `load_recorded`)."""
+
+    def __init__(self, *recordings: dict[str, Any]):
+        for r in recordings:
+            if r.get("fake") is not False or r.get("source") != "live":
+                raise ValueError("ReplayTransport takes recordings of real model output only")
+        super().__init__(*recordings)

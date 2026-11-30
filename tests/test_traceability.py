@@ -117,9 +117,9 @@ def test_nothing_accepted_makes_no_call():
 
 def test_generator_on_demo_answer_drops_unaccepted_and_renumbers():
     from reqpilot import writer
-    from reqpilot.demo import load_demo
+    from reqpilot.examples import load_fake_set
 
-    sentences = split_notes(load_demo("02_procurement").notes)
+    sentences = split_notes(load_fake_set("02_procurement").notes)
     wc, _ = client(demo("02_procurement", "writer"))
     req = writer.write(sentences, wc)
     for s in req.stories:

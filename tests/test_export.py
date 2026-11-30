@@ -11,7 +11,7 @@ import pytest
 
 from reqpilot import export, workflow
 from reqpilot.config import REPO_ROOT
-from reqpilot.demo import DEMO_LABEL, load_demo
+from reqpilot.examples import FAKE_SET_LABEL, load_fake_set
 from reqpilot.models import StoryStatus
 
 GOLDEN = REPO_ROOT / "tests" / "data" / "export"
@@ -19,7 +19,7 @@ A = StoryStatus.ACCEPTED
 
 
 def _workspace(name, accept=all, demo=True):
-    d = load_demo(name)
+    d = load_fake_set(name)
     ws = workflow.start(d.notes, d)
     workflow.write_and_review(ws)
     for item in [*ws.req.stories, *ws.req.non_functional, *ws.req.out_of_scope]:
@@ -27,7 +27,7 @@ def _workspace(name, accept=all, demo=True):
             workflow.set_status(ws, item.id, A)
     workflow.make_test_cases(ws)
     if not demo:
-        ws.demo = None
+        ws.example = None
     return ws
 
 
@@ -80,15 +80,15 @@ def test_csv_has_jira_columns_and_only_accepted_items():
 def test_demo_marking_in_csv_and_markdown():
     ws = _workspace("02_procurement", accept={"S1"})
     row = _by_id(_csv(ws))["S1"]
-    assert row[1].startswith(DEMO_LABEL.upper())
+    assert row[1].startswith(FAKE_SET_LABEL.upper())
     assert "demo-data" in _labels(row)
-    assert DEMO_LABEL in export.workspace_markdown(ws)
+    assert FAKE_SET_LABEL in export.workspace_markdown(ws)
 
 
 def test_live_export_is_not_marked_demo():
     ws = _workspace("02_procurement", accept={"S1"}, demo=False)
     assert "demo" not in export.workspace_jira_csv(ws).lower()
-    assert DEMO_LABEL not in export.workspace_markdown(ws)
+    assert FAKE_SET_LABEL not in export.workspace_markdown(ws)
 
 
 def test_nothing_accepted_exports_only_set_wide_questions():
@@ -130,7 +130,7 @@ def test_flags_after_edit_are_marked_as_judged_before_the_edit():
 
 
 def test_accepting_flagged_story_returns_flags_for_the_warning():
-    d = load_demo("03_lab_results")
+    d = load_fake_set("03_lab_results")
     ws = workflow.start(d.notes, d)
     workflow.write_and_review(ws)
     flags = workflow.set_status(ws, "S5", A)

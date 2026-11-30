@@ -1,12 +1,12 @@
-"""Smoke tests of the Streamlit app with AppTest. No live calls: demo sets use FAKE data and
-the own-notes path gets a FakeTransport client."""
+"""Smoke tests of the Streamlit app with AppTest. No live calls: the bundled examples replay
+recorded model output, and the own-notes path gets a FakeTransport client with FAKE data."""
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from reqpilot import llm, workflow
 from reqpilot.config import REPO_ROOT, get_config
-from reqpilot.demo import DEMO_LABEL
+from reqpilot.examples import FAKE_SET_LABEL
 from tests.fakes import client, demo
 
 APP = str(REPO_ROOT / "app" / "streamlit_app.py")
@@ -34,15 +34,20 @@ def _texts(elements):
     return " ".join(e.value for e in elements)
 
 
-def test_demo_set_walkthrough():
+RECORDED = "Recorded model output (openai/gpt-oss-120b, 2026-11-30)"
+
+
+def test_example_walkthrough():
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
-    assert DEMO_LABEL in _texts(at.warning)
-    _button(at, "Load demo stories").click().run()
+    assert all(o.endswith("(example)") for o in at.sidebar.radio[0].options[:-1])
+    assert RECORDED in _texts(at.info)
+    assert "demo" not in (_texts(at.warning) + _texts(at.info)).lower()
+    _button(at, "Load recorded stories").click().run()
     assert not at.exception
-    assert "S6" in " ".join(e.label for e in at.expander)
+    assert "S7" in " ".join(e.label for e in at.expander)
     _button(at, "Accept all stories").click().run()
-    _button(at, "Make test cases").click().run()
+    _button(at, "Load recorded test cases").click().run()
     assert not at.exception
     assert any("Traceability" in h.value for h in at.header)
     downloads = [d.proto.label for d in at.get("download_button")]
@@ -56,11 +61,12 @@ def test_page_width_is_limited():
 
 
 @pytest.mark.parametrize("index", [1, 2])
-def test_other_demo_sets_load(index):
+def test_other_examples_load(index):
     at = AppTest.from_file(APP, default_timeout=60).run()
     at.sidebar.radio[0].set_value(at.sidebar.radio[0].options[index]).run()
-    _button(at, "Load demo stories").click().run()
+    _button(at, "Load recorded stories").click().run()
     assert not at.exception
+    assert RECORDED in _texts(at.info)
 
 
 def test_own_notes_use_the_client(monkeypatch):
@@ -74,14 +80,15 @@ def test_own_notes_use_the_client(monkeypatch):
     _button(at, "Write and review stories").click().run()
     assert not at.exception
     assert len(transport.requests) == 2
-    assert DEMO_LABEL not in _texts(at.warning)
+    assert FAKE_SET_LABEL not in _texts(at.warning)
+    assert RECORDED not in _texts(at.info)
     assert "calls left: **18** this session" in _texts(at.sidebar.caption)
 
 
 def _lab_results(at):
     options = at.sidebar.radio[0].options
     at.sidebar.radio[0].set_value(next(o for o in options if o.startswith("Lab results"))).run()
-    _button(at, "Load demo stories").click().run()
+    _button(at, "Load recorded stories").click().run()
     return at
 
 
@@ -91,10 +98,10 @@ def test_accepting_flagged_stories_shows_a_warning():
     _button(at, "Accept all stories").click().run()
     assert not at.exception
     warnings = _texts(at.warning)
-    assert "S5 was accepted with 2 unresolved flag(s)" in warnings
-    assert "every 5 minutes for up to 24 hours" in warnings
+    assert "S8 was accepted with" in warnings  # "near real time": reviewer and Python flag it
+    assert "near real time" in warnings
     assert "needs-review" in warnings
-    assert "S1 was accepted" not in warnings
+    assert "S2 was accepted" not in warnings  # no flags
 
 
 def test_export_offers_criteria_in_description():
@@ -105,3 +112,21 @@ def test_export_offers_criteria_in_description():
     assert label in labels
     at.checkbox[labels.index(label)].check().run()
     assert not at.exception
+
+
+def test_failed_call_shows_and_saves_the_api_detail(monkeypatch, tmp_path):
+    from tests.fakes import fake
+
+    c, _ = client(fake("schema_failed"))
+    monkeypatch.setattr(workflow, "make_client", lambda: c)
+    monkeypatch.setattr(llm, "ERROR_DIR", tmp_path / "errors")
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.sidebar.radio[0].set_value("My own notes").run()
+    at.text_area[0].input("- nurses report broken equipment").run()
+    _button(at, "Write and review stories").click().run()
+    assert not at.exception
+    assert "could not be used" in _texts(at.error)
+    assert "Details from the API (for diagnosis)" in [e.label for e in at.expander]
+    assert '{"name": "x"' in " ".join(c.value for c in at.code)
+    saved = list((tmp_path / "errors").glob("*.json"))
+    assert len(saved) == 1 and "json_validate_failed" in saved[0].read_text(encoding="utf-8")

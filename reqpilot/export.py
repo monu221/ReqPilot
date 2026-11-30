@@ -3,7 +3,7 @@
 Only accepted stories, non-functional and out-of-scope items are exported. Open questions
 are exported if they concern an accepted story or no story in particular (Markdown lists all).
 Accepted items that still have unresolved flags are labelled "needs-review". Exports made
-from a demo set say so in every file ("demo-data" label in CSV, a banner in Markdown).
+from a FAKE demo set say so in every file ("demo-data" label in CSV, a banner in Markdown).
 
 The output has no timestamps, so the same input always gives the same file.
 """
@@ -15,7 +15,7 @@ import io
 from typing import TYPE_CHECKING
 
 from reqpilot.checks import Finding, run_checks
-from reqpilot.demo import DEMO_LABEL
+from reqpilot.examples import FAKE_SET_LABEL
 from reqpilot.flags import unresolved_flags
 from reqpilot.models import OpenQuestion, Requirements, Story, StoryStatus, TestCase
 from reqpilot.notes import Sentence
@@ -85,7 +85,7 @@ def to_jira_csv(
     req: Requirements,
     test_cases: list[TestCase],
     sentences: list[Sentence] | None = None,
-    demo: bool = False,
+    fake: bool = False,
     review: Review | None = None,
     findings: list[Finding] | None = None,
     edited: set[str] | frozenset[str] = frozenset(),
@@ -104,8 +104,8 @@ def to_jira_csv(
     buf = io.StringIO()
     out = csv.writer(buf, lineterminator="\n")
     out.writerow(jira_columns(criteria_in_description))
-    banner = f"{DEMO_LABEL.upper()}.\n\n" if demo else ""
-    demo_label = "demo-data" if demo else ""
+    banner = f"{FAKE_SET_LABEL.upper()}.\n\n" if fake else ""
+    demo_label = "demo-data" if fake else ""
     tests_for: dict[str, list[TestCase]] = {}
     for t in test_cases:
         tests_for.setdefault(t.criterion_id, []).append(t)
@@ -180,15 +180,15 @@ def to_markdown(
     test_cases: list[TestCase],
     review: Review | None = None,
     findings: list[Finding] | None = None,
-    demo: bool = False,
+    fake: bool = False,
     title: str = "ReqPilot export",
     edited: set[str] | frozenset[str] = frozenset(),
 ) -> str:
     findings = findings or []
     lines = [f"# {title}", ""]
-    if demo:
+    if fake:
         lines += [
-            f"> **{DEMO_LABEL}.** Stories, review and test cases are hand-written "
+            f"> **{FAKE_SET_LABEL}.** Stories, review and test cases are hand-written "
             "examples, not answers from the AI.",
             "",
         ]
@@ -279,14 +279,14 @@ def to_markdown(
 
 
 def workspace_markdown(ws: Workspace, findings: list[Finding] | None = None) -> str:
-    title = f"ReqPilot export: {ws.demo.title}" if ws.demo else "ReqPilot export"
+    title = f"ReqPilot export: {ws.example.title}" if ws.example else "ReqPilot export"
     return to_markdown(
         ws.sentences,
         ws.req or Requirements(),
         ws.test_cases,
         review=ws.review,
         findings=findings if findings is not None else ws.findings(),
-        demo=ws.is_demo,
+        fake=ws.is_fake,
         title=title,
         edited=ws.edited,
     )
@@ -299,7 +299,7 @@ def workspace_jira_csv(
         ws.req or Requirements(),
         ws.test_cases,
         ws.sentences,
-        demo=ws.is_demo,
+        fake=ws.is_fake,
         review=ws.review,
         findings=findings if findings is not None else ws.findings(),
         edited=ws.edited,

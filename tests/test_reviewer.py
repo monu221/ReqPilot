@@ -4,14 +4,14 @@ import pytest
 
 from reqpilot import reviewer, writer
 from reqpilot.checks import run_checks
-from reqpilot.demo import demo_names, load_demo
+from reqpilot.examples import FAKE_DIR, example_names, load_fake_set
 from reqpilot.models import Rule
 from reqpilot.notes import split_notes
 from tests.fakes import client, demo
 
 
 def _written(name):
-    sentences = split_notes(load_demo(name).notes)
+    sentences = split_notes(load_fake_set(name).notes)
     c, _ = client(demo(name, "writer"))
     return sentences, writer.write(sentences, c)
 
@@ -22,7 +22,7 @@ def _reviewed(name):
     return sentences, req, reviewer.review(sentences, req, c), transport
 
 
-@pytest.mark.parametrize("name", demo_names())
+@pytest.mark.parametrize("name", example_names(FAKE_DIR))
 def test_demo_reviews_cover_every_story(name):
     _, req, rev, _ = _reviewed(name)
     assert set(rev.results) == {s.id for s in req.stories}

@@ -3,7 +3,8 @@
 notes -> write and review (2 calls) -> human edits and decisions -> test cases (1 call)
 -> traceability -> export.
 
-A demo workspace uses the FAKE responses in examples/demo and never makes a call.
+An example workspace uses stored answers (examples/recorded, or the FAKE ones in
+examples/demo in tests) and never makes a call.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from dataclasses import dataclass, field
 
 from reqpilot import llm, reviewer, testcases, writer
 from reqpilot.checks import Finding, run_checks
-from reqpilot.demo import DemoSet
+from reqpilot.examples import ExampleSet
 from reqpilot.flags import unresolved_flags
 from reqpilot.models import Requirements, StoryStatus, TestCase
 from reqpilot.notes import Sentence, split_notes
@@ -33,17 +34,23 @@ _ids = itertools.count(1)
 class Workspace:
     notes: str
     sentences: list[Sentence]
-    demo: DemoSet | None = None
+    example: ExampleSet | None = None
     req: Requirements | None = None
     review: Review | None = None
     test_cases: list[TestCase] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     edited: set[str] = field(default_factory=set)  # items changed after the review
+    errors: list[llm.LlmError] = field(default_factory=list)  # kept for their API detail
     uid: int = field(default_factory=lambda: next(_ids))  # widget key prefix
 
     @property
-    def is_demo(self) -> bool:
-        return self.demo is not None
+    def is_example(self) -> bool:
+        return self.example is not None
+
+    @property
+    def is_fake(self) -> bool:
+        """Built from hand-written FAKE answers; exports say so."""
+        return self.example is not None and self.example.fake
 
     def findings(self) -> list[Finding]:
         return run_checks(self.req, self.sentences) if self.req else []
@@ -52,10 +59,10 @@ class Workspace:
         return build_matrix(self.sentences, self.req or Requirements(), self.test_cases)
 
 
-def start(notes: str, demo: DemoSet | None = None) -> Workspace:
+def start(notes: str, example: ExampleSet | None = None) -> Workspace:
     if len(notes) > MAX_NOTES_CHARS:
         raise ValueError(f"The notes are longer than {MAX_NOTES_CHARS:,} characters.")
-    return Workspace(notes=notes, sentences=split_notes(notes), demo=demo)
+    return Workspace(notes=notes, sentences=split_notes(notes), example=example)
 
 
 def write_and_review(
@@ -63,11 +70,12 @@ def write_and_review(
 ) -> None:
     """Writer then reviewer. If the review fails, the stories are kept with a warning."""
     ws.req, ws.review, ws.test_cases, ws.warnings, ws.edited = None, None, [], [], set()
-    if ws.demo:
+    ws.errors = []
+    if ws.example:
         ws.req = writer.to_requirements(
-            writer.WriterOutput.model_validate(ws.demo.content("writer"))
+            writer.WriterOutput.model_validate(ws.example.content("writer"))
         )
-        out = reviewer.ReviewOutput.model_validate(ws.demo.content("reviewer"))
+        out = reviewer.ReviewOutput.model_validate(ws.example.content("reviewer"))
         ws.review = reviewer.to_review(out, ws.req)
         ws.warnings.extend(ws.review.warnings)
         return
@@ -84,6 +92,7 @@ def write_and_review(
         ws.warnings.extend(ws.review.warnings)
     except llm.LlmError as e:
         ws.review = None
+        ws.errors.append(e)
         ws.warnings.append(f"The review could not run: {e} The stories are shown unreviewed.")
 
 
@@ -92,9 +101,9 @@ def make_test_cases(
 ) -> None:
     if ws.req is None:
         return
-    if ws.demo:
+    if ws.example:
         accepted = {c.id for c in testcases.accepted_criteria(ws.req)}
-        out = testcases.TestCaseOutput.model_validate(ws.demo.content("test_cases"))
+        out = testcases.TestCaseOutput.model_validate(ws.example.content("test_cases"))
         out.test_cases = [t for t in out.test_cases if t.criterion_id in accepted]
         generated = testcases.to_test_cases(out, ws.req)
     elif not testcases.accepted_criteria(ws.req):

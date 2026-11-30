@@ -2,7 +2,7 @@
 
 ReqPilot turns meeting notes into reviewed user stories, acceptance criteria, open questions and test cases, with a traceability matrix. See [docs/product-brief.md](docs/product-brief.md), [docs/method.md](docs/method.md) and [docs/plan.md](docs/plan.md).
 
-Status: M0–M7 built (CSV and Markdown export). The writer, reviewer and test cases run against **fake responses** until live calls are recorded; the bundled examples are labelled "demo data, not real model output".
+Status: M0–M8 built. The three bundled examples replay **real model output** (`openai/gpt-oss-120b` on Groq, recorded 2026-11-30) and are labelled as recorded. The prompts are not tuned yet (plan, "Still needs live calls").
 
 ## Setup
 
@@ -22,7 +22,7 @@ copy .env.example .env          # then add GROQ_API_KEY; .env is git-ignored
 .venv/bin/streamlit run app/streamlit_app.py         # Linux/macOS
 ```
 
-The three demo sets work without an API key and make no AI call. "My own notes" needs `GROQ_API_KEY` in `.env` and counts against the limits in `config.yaml` (20 calls per session, 100 per day).
+The three bundled examples work without an API key and make no AI call: they replay answers recorded once from the model (`examples/recorded/`). "My own notes" needs `GROQ_API_KEY` in `.env` and counts against the limits in `config.yaml` (20 calls per session, 100 per day).
 
 ## Importing the CSV into Jira
 
@@ -51,7 +51,15 @@ ruff format --check .
 pytest
 ```
 
-Tests never call an LLM.
+Tests never call an LLM. They use hand-written fake answers (`examples/demo/`, `tests/data/fake/`) and replay the real recordings (`tests/test_replay.py`).
+
+## Recording real output
+
+```
+python scripts/record_examples.py --live [--kinds writer,reviewer,test_cases] [set ...]
+```
+
+This makes live Groq calls (3 per note set) and overwrites `examples/recorded/`. If a call fails, the API's error message and the model's rejected output (`failed_generation`) are saved to `var/llm_errors/` (git-ignored); the app shows the same detail under the error. The API key is never written to disk.
 
 ## Data
 

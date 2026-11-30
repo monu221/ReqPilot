@@ -9,7 +9,7 @@ import streamlit as st
 
 from reqpilot import export, llm, workflow
 from reqpilot.checks import findings_by_item
-from reqpilot.demo import DEMO_LABEL, demo_names, load_demo
+from reqpilot.examples import example_names, load_example
 from reqpilot.models import StoryStatus
 from reqpilot.reviewer import compare
 
@@ -41,11 +41,43 @@ def _limiter() -> llm.CallLimiter:
     return workflow.make_limiter()
 
 
+DETAIL_SHOWN_CHARS = 5000
+
+
+def _show_detail(e: llm.LlmError, label: str) -> None:
+    """Save the API's error detail to var/llm_errors and show it under the error."""
+    if not e.detail:
+        return
+    path = getattr(e, "saved_path", False)
+    if path is False:  # save once; the page reruns on every interaction
+        try:
+            path = e.saved_path = llm.save_error_detail(e, label)
+        except OSError:
+            path = e.saved_path = None
+    with st.expander("Details from the API (for diagnosis)"):
+        st.write(f"HTTP {e.detail.get('status')}, code `{e.detail.get('code')}`")
+        if e.detail.get("message"):
+            st.write(e.detail["message"])
+        if e.detail.get("usage"):
+            st.json(e.detail["usage"])
+        if gen := e.detail.get("failed_generation"):
+            more = len(gen) > DETAIL_SHOWN_CHARS
+            st.caption("The model's rejected output" + (" (start only)" if more else ""))
+            st.code(gen[:DETAIL_SHOWN_CHARS])
+        if path:
+            shown = path.relative_to(llm.REPO_ROOT) if path.is_relative_to(llm.REPO_ROOT) else path
+            st.caption(f"Saved to {shown}")
+
+
 def _run(action, *args) -> bool:
     try:
         action(*args)
         return True
-    except (llm.LlmError, ValueError) as e:
+    except llm.LlmError as e:
+        st.error(str(e))
+        _show_detail(e, getattr(action, "__name__", "error"))
+        return False
+    except ValueError as e:
         st.error(str(e))
         return False
 
@@ -53,10 +85,10 @@ def _run(action, *args) -> bool:
 # --------------------------------------------------------------------------- sidebar
 
 ss = _state()
-demos = {load_demo(n).title + " (demo)": n for n in demo_names()}
+examples = {load_example(n).title + " (example)": n for n in example_names()}
 with st.sidebar:
     st.title("ReqPilot")
-    source = st.radio("Start from", [*demos, OWN], key="source")
+    source = st.radio("Start from", [*examples, OWN], key="source")
     st.divider()
     per_session, per_day = _limiter().left(ss.llm_session)
     st.caption(f"AI calls left: **{per_session}** this session, **{per_day}** today.")
@@ -65,21 +97,22 @@ with st.sidebar:
 # --------------------------------------------------------------------------- step 1: notes
 
 st.header("1. Meeting notes")
-if source in demos:
-    demo = load_demo(demos[source])
-    st.warning(f"**{DEMO_LABEL}.** The stories, review and test cases for this set are "
-               "hand-written examples, not answers from the AI.", icon="⚠️")  # fmt: skip
-    st.text_area("Notes", demo.notes, height=260, disabled=True)
-    notes = demo.notes
+if source in examples:
+    example = load_example(examples[source])
+    st.info(f"**{example.label}.** The stories, review and test cases for this set were "
+            "recorded from the AI once and are replayed, so opening it makes no AI call.",
+            icon="📼")  # fmt: skip
+    st.text_area("Notes", example.notes, height=260, disabled=True)
+    notes = example.notes
 else:
-    demo = None
+    example = None
     uploaded = st.file_uploader("Upload a text file", type=["txt", "md"])
     initial = uploaded.getvalue().decode("utf-8", errors="replace") if uploaded else ""
     notes = st.text_area("Or paste your notes", initial, height=260, key=f"own-{bool(uploaded)}")
 
 if ss.ws_source != (source, notes):
     try:
-        ss.ws = workflow.start(notes, demo)
+        ss.ws = workflow.start(notes, example)
     except ValueError as e:
         st.error(str(e))
         st.stop()
@@ -93,7 +126,10 @@ with st.expander(f"Numbered sentences ({len(ws.sentences)})"):
         hide_index=True, width="stretch",
     )  # fmt: skip
 
-label = "Load demo stories (no AI call)" if ws.is_demo else "Write and review stories (2 AI calls)"
+label = (
+    "Load recorded stories (no AI call)" if ws.is_example
+    else "Write and review stories (2 AI calls)"
+)  # fmt: skip
 if st.button(label, type="primary", disabled=not ws.sentences):
     with st.spinner("Writing and reviewing ..."):
         if _run(workflow.write_and_review, ws, _limiter(), ss.llm_session):
@@ -101,6 +137,8 @@ if st.button(label, type="primary", disabled=not ws.sentences):
 
 for w in ws.warnings:
     st.warning(w)
+for e in ws.errors:
+    _show_detail(e, "reviewer")
 
 if ws.req is None:
     st.stop()
@@ -111,8 +149,8 @@ by_item = findings_by_item(findings)
 # --------------------------------------------------------------------------- step 2: review
 
 st.header("2. Stories, review and decisions")
-if ws.is_demo:
-    st.caption(f"⚠️ {DEMO_LABEL}.")
+if ws.example:
+    st.caption(f"📼 {ws.example.label}.")
 fails = [s.id for s in req.stories if ws.review and s.id in ws.review.results
          and not ws.review.results[s.id].passed]  # fmt: skip
 disagreements = sum(
@@ -239,15 +277,15 @@ st.header("3. Test cases")
 accepted = [s for s in req.stories if s.status == StoryStatus.ACCEPTED]
 st.caption(f"{len(accepted)} of {len(req.stories)} stories accepted. Test cases are written "
            "only for accepted stories.")  # fmt: skip
-tlabel = ("Make test cases (demo, no AI call)" if ws.is_demo
+tlabel = ("Load recorded test cases (no AI call)" if ws.is_example
           else "Write test cases for accepted criteria (1 AI call)")  # fmt: skip
 if st.button(tlabel, disabled=not accepted):
     with st.spinner("Writing test cases ..."):
         if _run(workflow.make_test_cases, ws, _limiter(), ss.llm_session):
             st.rerun()
 if ws.test_cases:
-    if ws.is_demo:
-        st.caption(f"⚠️ {DEMO_LABEL}.")
+    if ws.example:
+        st.caption(f"📼 {ws.example.label}.")
     st.dataframe(
         [{"Id": t.id, "Criterion": t.criterion_id, "Title": t.title,
           "Preconditions": "; ".join(t.preconditions),
@@ -286,7 +324,7 @@ else:
 # --------------------------------------------------------------------------- step 5: export
 
 st.header("5. Export")
-note = f" Files from this set are marked: {DEMO_LABEL}." if ws.is_demo else ""
+note = f" Files from this set are marked: {ws.example.label}." if ws.is_fake else ""
 st.caption(
     "Only accepted items are exported, plus the open questions about them. Accepted items "
     f"with unresolved flags are labelled `{export.NEEDS_REVIEW}`." + note
@@ -294,7 +332,7 @@ st.caption(
 if not export.has_accepted(req):
     st.caption("Accept at least one item to export.")
 else:
-    stem = ws.demo.name if ws.demo else "reqpilot"
+    stem = ws.example.name if ws.example else "reqpilot"
     criteria_in_desc = st.checkbox(
         "Put acceptance criteria in the description (no Jira custom field needed)",
         help="By default the CSV has an 'Acceptance Criteria' column, which you map to a custom "

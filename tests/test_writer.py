@@ -4,14 +4,14 @@ import pytest
 
 from reqpilot import llm, writer
 from reqpilot.checks import Check, run_checks
-from reqpilot.demo import demo_names, load_demo
+from reqpilot.examples import FAKE_DIR, example_names, load_fake_set
 from reqpilot.notes import split_notes
 from tests.fakes import client, demo, fake
 
 
-@pytest.mark.parametrize("name", demo_names())
+@pytest.mark.parametrize("name", example_names(FAKE_DIR))
 def test_demo_writer_answers_parse(name):
-    sentences = split_notes(load_demo(name).notes)
+    sentences = split_notes(load_fake_set(name).notes)
     c, transport = client(demo(name, "writer"))
     req = writer.write(sentences, c)
     assert req.stories and req.criteria
@@ -26,7 +26,7 @@ def test_demo_writer_answers_parse(name):
 def test_writer_keeps_faults_for_the_checks():
     """The demo writer answer for set 01 has deliberate faults; nothing is repaired."""
     name = "01_maintenance"
-    sentences = split_notes(load_demo(name).notes)
+    sentences = split_notes(load_fake_set(name).notes)
     c, _ = client(demo(name, "writer"))
     req = writer.write(sentences, c)
     found = {(f.check, f.item_id) for f in run_checks(req, sentences)}

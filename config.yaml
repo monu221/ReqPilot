@@ -4,7 +4,8 @@ llm:
   provider: groq                     # Groq free tier (product brief)
   groq:
     model: openai/gpt-oss-120b       # same model as JunctionLab; strict structured outputs
-    max_tokens: 4000                 # includes reasoning; revisit in M3 once real output sizes are known
+    max_tokens: 6500                 # includes reasoning. 4000 cut off the set 01 writer (it used 4951);
+                                     # 8000 plus the prompt exceeds the free tier's 8000 tokens/min (2026-11-30)
     reasoning_effort: medium         # low | medium | high
   calls_per_session: 20              # set by the owner on 2026-11-25
   calls_per_day: 100                 # set by the owner on 2026-11-25

@@ -1,0 +1,312 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 6500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.268229277,
+    "prompt_tokens": 3059,
+    "prompt_time": 0.312400563,
+    "completion_tokens": 3645,
+    "completion_time": 7.650332284,
+    "total_tokens": 6704,
+    "total_time": 7.962732847,
+    "completion_tokens_details": {
+      "reasoning_tokens": 2266
+    }
+  },
+  "recorded_utc": "2026-11-30T08:51:18+00:00",
+  "set": "02_procurement",
+  "kind": "reviewer",
+  "content": {
+    "stories": [
+      {
+        "story_id": "S1",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        }
+      },
+      {
+        "story_id": "S2",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        }
+      },
+      {
+        "story_id": "S3",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        }
+      },
+      {
+        "story_id": "S4",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        }
+      },
+      {
+        "story_id": "S5",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        }
+      },
+      {
+        "story_id": "S6",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": false,
+          "reason": "urgent‑request policy not defined, making criteria non‑testable"
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": false,
+          "reason": "urgent‑request policy not mentioned in notes"
+        }
+      },
+      {
+        "story_id": "S7",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        }
+      },
+      {
+        "story_id": "S8",
+        "specific_role": {
+          "passed": true,
+          "reason": ""
+        },
+        "single_goal": {
+          "passed": true,
+          "reason": ""
+        },
+        "testable_criteria": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_vague_words": {
+          "passed": true,
+          "reason": ""
+        },
+        "traceable": {
+          "passed": true,
+          "reason": ""
+        },
+        "no_invented_facts": {
+          "passed": true,
+          "reason": ""
+        }
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "N1",
+        "measurable": false,
+        "reason": "no numeric target or unit specified"
+      },
+      {
+        "id": "N2",
+        "measurable": false,
+        "reason": "no specific security standard or metric provided"
+      },
+      {
+        "id": "N3",
+        "measurable": false,
+        "reason": "retention period not defined"
+      },
+      {
+        "id": "N4",
+        "measurable": false,
+        "reason": "response time value missing"
+      }
+    ],
+    "open_questions": [
+      {
+        "question": "What validation rules apply to the budget code field (format, length, allowed values)?",
+        "related_story_ids": [
+          "S1"
+        ],
+        "topic": "validation"
+      },
+      {
+        "question": "What file types and size limits are allowed for quote attachments?",
+        "related_story_ids": [
+          "S1"
+        ],
+        "topic": "validation"
+      },
+      {
+        "question": "How will the system notify requesters of approval or rejection decisions?",
+        "related_story_ids": [
+          "S5",
+          "S6"
+        ],
+        "topic": "notification"
+      },
+      {
+        "question": "What notification channels (email, in‑app) should be used for reminder messages to approvers?",
+        "related_story_ids": [
+          "S4"
+        ],
+        "topic": "notification"
+      },
+      {
+        "question": "How is the managing director identified in the system for approvals over 50,000 EUR?",
+        "related_story_ids": [
+          "S2"
+        ],
+        "topic": "role‑management"
+      },
+      {
+        "question": "What technical measures are required to ensure the audit log is immutable?",
+        "related_story_ids": [
+          "S8"
+        ],
+        "topic": "audit‑trail"
+      }
+    ]
+  }
+}

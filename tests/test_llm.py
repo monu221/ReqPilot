@@ -154,3 +154,92 @@ def test_reservation_that_does_not_fit_counts_nothing(tmp_path):
     with pytest.raises(llm.LimitReached):
         limiter.reserve(session, calls=2)
     assert session.calls == 19 and limiter.used_today() == 19
+
+
+# --- error detail (diagnosis) ------------------------------------------------------------
+
+
+def test_schema_failure_keeps_api_message_and_failed_generation():
+    c, _ = client(fake("schema_failed"))
+    with pytest.raises(llm.OutputError) as info:
+        llm.complete(c, name="t", system="s", user="u", schema=Answer)
+    d = info.value.detail
+    assert d["status"] == 400 and d["code"] == "json_validate_failed"
+    assert "does not match" in d["message"]
+    assert d["failed_generation"].startswith('{"name"')
+
+
+def test_cut_off_detail_keeps_partial_output():
+    c, _ = client(fake("cut_off"))
+    with pytest.raises(llm.OutputError) as info:
+        llm.complete(c, name="t", system="s", user="u", schema=Answer)
+    assert info.value.detail["code"] == "length"
+    assert info.value.detail["failed_generation"]
+
+
+def test_rate_limit_keeps_detail():
+    c, _ = client(fake("rate_limited"))
+    with pytest.raises(llm.RateLimited) as info:
+        llm.complete(c, name="t", system="s", user="u", schema=Answer)
+    assert info.value.detail["status"] == 429
+
+
+def test_save_error_detail_writes_file_without_the_key(tmp_path):
+    e = llm.OutputError(["bad"])
+    e.detail = {"status": 400, "message": "echo sk-secret-123", "failed_generation": "{"}
+    path = llm.save_error_detail(e, "writer", out_dir=tmp_path, key="sk-secret-123")
+    text = path.read_text(encoding="utf-8")
+    assert "sk-secret-123" not in text and "[redacted]" in text
+    assert json.loads(text)["failed_generation"] == "{"
+
+
+def test_save_error_detail_skips_errors_without_detail(tmp_path):
+    assert llm.save_error_detail(llm.LimitReached("x"), out_dir=tmp_path) is None
+    assert not list(tmp_path.iterdir())
+
+
+def test_strict_schema_keeps_fields_named_like_keywords():
+    class Named(BaseModel):
+        title: str
+        format: str = Field(description="d", max_length=3)
+
+    schema = llm.strict_schema(Named)
+    assert set(schema["properties"]) == {"title", "format"}
+    assert schema["required"] == ["title", "format"]
+    assert "title" not in schema and "maxLength" not in schema["properties"]["format"]
+
+
+def test_every_stage_schema_keeps_all_model_fields():
+    from reqpilot import reviewer, testcases, writer
+
+    def fields(model):
+        out = {model.__name__: set(model.model_fields)}
+        for f in model.model_fields.values():
+            for arg in getattr(f.annotation, "__args__", ()) or (f.annotation,):
+                if isinstance(arg, type) and issubclass(arg, BaseModel):
+                    out |= fields(arg)
+        return out
+
+    for model in (writer.WriterOutput, reviewer.ReviewOutput, testcases.TestCaseOutput):
+        schema = llm.strict_schema(model)
+        defs = schema.get("$defs", {}) | {model.__name__: schema}
+        for name, expected in fields(model).items():
+            assert set(defs[name]["properties"]) == expected, name
+
+
+def test_strict_mode_cut_off_is_reported_as_cut_off():
+    c, _ = client(fake("cut_off_strict"))
+    with pytest.raises(llm.OutputError, match="cut off") as info:
+        llm.complete(c, name="t", system="s", user="u", schema=Answer)
+    assert info.value.detail["failed_generation"] == '{"stories": ['
+
+
+def test_request_too_large_for_tpm_names_max_tokens():
+    c, _ = client(fake("request_too_large"))
+    with pytest.raises(llm.LlmUnavailable, match="max_tokens") as info:
+        llm.complete(c, name="t", system="s", user="u", schema=Answer)
+    assert info.value.detail["status"] == 413
+
+
+def test_max_tokens_leaves_room_for_a_prompt_within_free_tier_tpm():
+    assert get_config().llm.groq.max_tokens <= 8000 - 1500

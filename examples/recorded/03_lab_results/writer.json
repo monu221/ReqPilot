@@ -1,0 +1,360 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 6500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.216617341,
+    "prompt_tokens": 1439,
+    "prompt_time": 0.087712264,
+    "completion_tokens": 5409,
+    "completion_time": 11.281267687,
+    "total_tokens": 6848,
+    "total_time": 11.368979951,
+    "completion_tokens_details": {
+      "reasoning_tokens": 2857
+    }
+  },
+  "recorded_utc": "2026-11-30T08:53:37+00:00",
+  "set": "03_lab_results",
+  "kind": "writer",
+  "content": {
+    "stories": [
+      {
+        "id": "S1",
+        "role": "lab manager",
+        "goal": "send lab results automatically after validation",
+        "benefit": "results become available to the national exchange hub promptly",
+        "source_sentences": [
+          6
+        ]
+      },
+      {
+        "id": "S2",
+        "role": "lab manager",
+        "goal": "replace earlier lab result with corrected version instead of duplicating it",
+        "benefit": "prevents duplicate records in the national system",
+        "source_sentences": [
+          7
+        ]
+      },
+      {
+        "id": "S3",
+        "role": "clinician representative",
+        "goal": "ensure critical results are still communicated by phone to the doctor",
+        "benefit": "maintains timely notification for urgent patient care",
+        "source_sentences": [
+          8
+        ]
+      },
+      {
+        "id": "S4",
+        "role": "data protection officer",
+        "goal": "send lab results only when the patient has consented",
+        "benefit": "complies with privacy regulations",
+        "source_sentences": [
+          9
+        ]
+      },
+      {
+        "id": "S5",
+        "role": "integration lead",
+        "goal": "authenticate every outbound message using NHX tokens",
+        "benefit": "ensures secure transmission of patient data",
+        "source_sentences": [
+          10
+        ]
+      },
+      {
+        "id": "S6",
+        "role": "integration lead",
+        "goal": "retain messages and retry later if NHX is unavailable",
+        "benefit": "prevents loss of lab results during downstream outages",
+        "source_sentences": [
+          11
+        ]
+      },
+      {
+        "id": "S7",
+        "role": "integration lead",
+        "goal": "provide a workflow for users to view and fix rejected messages",
+        "benefit": "ensures rejected results are resolved and eventually delivered",
+        "source_sentences": [
+          12
+        ]
+      },
+      {
+        "id": "S8",
+        "role": "integration lead",
+        "goal": "deliver lab results in near real time",
+        "benefit": "gives clinicians timely access to patient information",
+        "source_sentences": [
+          14
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "id": "S1-AC1",
+        "story_id": "S1",
+        "given": "a lab result has been validated in the HIS",
+        "when": "the system processes the result",
+        "then": "it creates a FHIR resource and sends it to NHX automatically"
+      },
+      {
+        "id": "S1-AC2",
+        "story_id": "S1",
+        "given": "a lab result is not yet validated",
+        "when": "the system checks for ready results",
+        "then": "no outbound message is sent"
+      },
+      {
+        "id": "S1-AC3",
+        "story_id": "S1",
+        "given": "the system sends a result to NHX",
+        "when": "the transmission succeeds",
+        "then": "a log entry records the successful send"
+      },
+      {
+        "id": "S2-AC1",
+        "story_id": "S2",
+        "given": "a corrected lab result is entered for a patient with an earlier result already sent",
+        "when": "the corrected result is validated",
+        "then": "the system sends an update FHIR resource that references the original and marks it as a replacement"
+      },
+      {
+        "id": "S2-AC2",
+        "story_id": "S2",
+        "given": "the corrected result has been sent",
+        "when": "NHX receives the update",
+        "then": "the original result is marked as superseded in NHX"
+      },
+      {
+        "id": "S2-AC3",
+        "story_id": "S2",
+        "given": "a corrected result transmission is logged",
+        "when": "the log entry is created",
+        "then": "it records that the message is a replacement of the earlier version"
+      },
+      {
+        "id": "S3-AC1",
+        "story_id": "S3",
+        "given": "a lab result is flagged as critical",
+        "when": "the result is validated",
+        "then": "the system generates a phone‑call notification for the responsible doctor"
+      },
+      {
+        "id": "S3-AC2",
+        "story_id": "S3",
+        "given": "a phone‑call notification has been generated",
+        "when": "the doctor confirms the call was made",
+        "then": "the system records the confirmation timestamp"
+      },
+      {
+        "id": "S4-AC1",
+        "story_id": "S4",
+        "given": "the patient has a consent flag set in the HIS",
+        "when": " a lab result is ready to be sent",
+        "then": "the system includes the result in the outbound message"
+      },
+      {
+        "id": "S4-AC2",
+        "story_id": "S4",
+        "given": "the patient does not have consent",
+        "when": "a lab result is ready to be sent",
+        "then": "the system does not send the result to NHX"
+      },
+      {
+        "id": "S4-AC3",
+        "story_id": "S4",
+        "given": "a result is not sent due to lack of consent",
+        "when": "the decision is made",
+        "then": "the system logs the reason for non‑delivery"
+      },
+      {
+        "id": "S5-AC1",
+        "story_id": "S5",
+        "given": "the system prepares a message for NHX",
+        "when": "the message is sent",
+        "then": "it includes a valid NHX token in the Authorization header"
+      },
+      {
+        "id": "S5-AC2",
+        "story_id": "S5",
+        "given": "the system uses an invalid token",
+        "when": "NHX receives the message",
+        "then": "the system logs the authentication failure"
+      },
+      {
+        "id": "S6-AC1",
+        "story_id": "S6",
+        "given": "NHX is unavailable",
+        "when": "the system attempts to send a message",
+        "then": "the message is stored in a retry queue"
+      },
+      {
+        "id": "S6-AC2",
+        "story_id": "S6",
+        "given": "a message is in the retry queue",
+        "when": "NHX becomes available",
+        "then": "the system automatically re‑sends the message"
+      },
+      {
+        "id": "S6-AC3",
+        "story_id": "S6",
+        "given": "a retried message finally succeeds",
+        "when": "the successful transmission is confirmed",
+        "then": "the system logs the success and removes the message from the queue"
+      },
+      {
+        "id": "S7-AC1",
+        "story_id": "S7",
+        "given": "NHX returns a rejection response for a sent message",
+        "when": "the system receives the response",
+        "then": "it creates a rejection ticket visible to a designated user"
+      },
+      {
+        "id": "S7-AC2",
+        "story_id": "S7",
+        "given": "a rejection ticket exists",
+        "when": " a user resolves the underlying issue and marks the ticket resolved",
+        "then": "the system re‑attempts sending the original message"
+      },
+      {
+        "id": "S7-AC3",
+        "story_id": "S7",
+        "given": "a rejection cannot be resolved",
+        "when": "the ticket remains open",
+        "then": "the system escalates the ticket according to the defined escalation process"
+      },
+      {
+        "id": "S8-AC1",
+        "story_id": "S8",
+        "given": "a lab result has been validated",
+        "when": "the system sends the result to NHX",
+        "then": "the result is available to downstream users in near real time"
+      }
+    ],
+    "open_questions": [
+      {
+        "id": "Q1",
+        "topic": "NHX token specification",
+        "question": "What is the exact format and validation method for the NHX authentication tokens?",
+        "related_story_ids": [
+          "S5"
+        ]
+      },
+      {
+        "id": "Q2",
+        "topic": "Latency target",
+        "question": "What specific latency (e.g., seconds) defines \"near real time\" for result delivery?",
+        "related_story_ids": [
+          "S8"
+        ]
+      },
+      {
+        "id": "Q3",
+        "topic": "Retry policy",
+        "question": "What is the acceptable maximum retry interval or number of attempts when NHX is down?",
+        "related_story_ids": [
+          "S6"
+        ]
+      },
+      {
+        "id": "Q4",
+        "topic": "Rejection handling owner",
+        "question": "Which role or team is responsible for reviewing and fixing rejected messages?",
+        "related_story_ids": [
+          "S7"
+        ]
+      },
+      {
+        "id": "Q5",
+        "topic": "Go‑live date",
+        "question": "What is the confirmed go‑live date before the national deadline?",
+        "related_story_ids": []
+      },
+      {
+        "id": "Q6",
+        "topic": "Message retention period",
+        "question": "How long must sent messages be retained for compliance purposes?",
+        "related_story_ids": []
+      },
+      {
+        "id": "Q7",
+        "topic": "Rejection escalation process",
+        "question": "What is the defined escalation path for unresolved rejected messages?",
+        "related_story_ids": [
+          "S7"
+        ]
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "N1",
+        "category": "volume",
+        "statement": "System must handle approximately 3,000 lab results per day, with peak load in the morning.",
+        "measure": "3,000 results per day",
+        "source_sentences": [
+          13
+        ]
+      },
+      {
+        "id": "N2",
+        "category": "latency",
+        "statement": "Results should be delivered in near real time.",
+        "measure": "",
+        "source_sentences": [
+          14
+        ]
+      },
+      {
+        "id": "N3",
+        "category": "availability",
+        "statement": "If NHX is down, messages must not be lost and should be retried later.",
+        "measure": "",
+        "source_sentences": [
+          11
+        ]
+      },
+      {
+        "id": "N4",
+        "category": "security",
+        "statement": "All messages must be authenticated using NHX tokens.",
+        "measure": "",
+        "source_sentences": [
+          10
+        ]
+      },
+      {
+        "id": "N5",
+        "category": "retention",
+        "statement": "System must retain sent messages for compliance.",
+        "measure": "",
+        "source_sentences": []
+      }
+    ],
+    "out_of_scope": [
+      {
+        "id": "X1",
+        "statement": "Critical results will continue to be communicated by phone to the doctor, as done today.",
+        "reason": "process unchanged; phone notification remains outside the integration system",
+        "source_sentences": [
+          8
+        ]
+      },
+      {
+        "id": "X2",
+        "statement": "The exact go‑live date before the national deadline is not defined.",
+        "reason": "timeline not confirmed; outside scope of functional requirements",
+        "source_sentences": [
+          15
+        ]
+      }
+    ]
+  }
+}

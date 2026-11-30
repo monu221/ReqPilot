@@ -1,0 +1,375 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 8000,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.290950817,
+    "prompt_tokens": 1346,
+    "prompt_time": 0.108028061,
+    "completion_tokens": 4951,
+    "completion_time": 10.357164603,
+    "total_tokens": 6297,
+    "total_time": 10.465192664,
+    "completion_tokens_details": {
+      "reasoning_tokens": 2998
+    }
+  },
+  "recorded_utc": "2026-11-30T08:47:35+00:00",
+  "set": "01_maintenance",
+  "kind": "writer",
+  "content": {
+    "stories": [
+      {
+        "id": "S1",
+        "role": "nurse",
+        "goal": "to report equipment maintenance issues from the ward PC with an optional photo",
+        "benefit": "captures requests electronically and reduces lost reports",
+        "source_sentences": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "S2",
+        "role": "head of biomedical engineering",
+        "goal": "to have maintenance requests routed to the appropriate engineering team (imaging, lab, general)",
+        "benefit": "ensures the right team handles each request",
+        "source_sentences": [
+          7
+        ]
+      },
+      {
+        "id": "S3",
+        "role": "head of biomedical engineering",
+        "goal": "to assign priority to maintenance requests, giving life‑support equipment the highest priority",
+        "benefit": "critical equipment is repaired first",
+        "source_sentences": [
+          6
+        ]
+      },
+      {
+        "id": "S4",
+        "role": "head of biomedical engineering",
+        "goal": "to view open requests per engineering team and see how long each has been open",
+        "benefit": "provides visibility into workload and response times",
+        "source_sentences": [
+          8
+        ]
+      },
+      {
+        "id": "S5",
+        "role": "IT",
+        "goal": "to authenticate all users with the hospital login and avoid separate passwords",
+        "benefit": "simplifies access and aligns with hospital security policies",
+        "source_sentences": [
+          9
+        ]
+      },
+      {
+        "id": "S6",
+        "role": "nurse",
+        "goal": "to be notified when a reported piece of equipment has been fixed",
+        "benefit": "keeps staff informed about equipment availability",
+        "source_sentences": [
+          10
+        ]
+      },
+      {
+        "id": "S7",
+        "role": "head of biomedical engineering",
+        "goal": "to generate a monthly management report in the format provided by Ravi",
+        "benefit": "supplies management with consistent performance data",
+        "source_sentences": [
+          11
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "id": "S1-AC1",
+        "story_id": "S1",
+        "given": "a nurse is logged into the system on a ward PC",
+        "when": "they complete the maintenance request form with equipment details and submit it",
+        "then": "the request is saved in the system"
+      },
+      {
+        "id": "S1-AC2",
+        "story_id": "S1",
+        "given": "the nurse is on the request form",
+        "when": "they attach a photo of the equipment and submit",
+        "then": "the photo is stored together with the request"
+      },
+      {
+        "id": "S1-AC3",
+        "story_id": "S1",
+        "given": "the nurse submits a completed request",
+        "when": "the submission is successful",
+        "then": "a confirmation message is displayed"
+      },
+      {
+        "id": "S1-AC4",
+        "story_id": "S1",
+        "given": "a request has been saved",
+        "when": "the system updates the pending list",
+        "then": "the request appears in the pending list for engineering teams"
+      },
+      {
+        "id": "S2-AC1",
+        "story_id": "S2",
+        "given": "a submitted request is tagged with equipment type \"imaging\"",
+        "when": "the routing logic runs",
+        "then": "the request is assigned to the imaging engineering team"
+      },
+      {
+        "id": "S2-AC2",
+        "story_id": "S2",
+        "given": "a submitted request is tagged with equipment type \"lab\"",
+        "when": "the routing logic runs",
+        "then": "the request is assigned to the lab engineering team"
+      },
+      {
+        "id": "S2-AC3",
+        "story_id": "S2",
+        "given": "a submitted request has an equipment type that is not imaging or lab",
+        "when": "the routing logic runs",
+        "then": "the request is assigned to the general engineering team"
+      },
+      {
+        "id": "S2-AC4",
+        "story_id": "S2",
+        "given": "a request has been assigned to a team",
+        "when": "the assignment is made",
+        "then": "the assigned team receives a notification of the new request"
+      },
+      {
+        "id": "S3-AC1",
+        "story_id": "S3",
+        "given": "a new request concerns life‑support equipment",
+        "when": "the system sets its priority",
+        "then": "the priority is set to high"
+      },
+      {
+        "id": "S3-AC2",
+        "story_id": "S3",
+        "given": "a new request concerns non‑life‑support equipment",
+        "when": "the system sets its priority",
+        "then": "the priority is set to normal"
+      },
+      {
+        "id": "S3-AC3",
+        "story_id": "S3",
+        "given": "the head of biomedical engineering views a request",
+        "when": "they inspect the request details",
+        "then": "the displayed priority matches the system‑assigned level"
+      },
+      {
+        "id": "S3-AC4",
+        "story_id": "S3",
+        "given": "multiple open requests exist",
+        "when": "they are sorted by priority",
+        "then": "all life‑support requests appear before non‑life‑support requests"
+      },
+      {
+        "id": "S4-AC1",
+        "story_id": "S4",
+        "given": "the head of biomedical engineering accesses the dashboard",
+        "when": "they select an engineering team",
+        "then": "the dashboard shows a list of that team’s open requests"
+      },
+      {
+        "id": "S4-AC2",
+        "story_id": "S4",
+        "given": "the dashboard displays an open request",
+        "when": "the request’s open duration is calculated",
+        "then": "the age is shown in days"
+      },
+      {
+        "id": "S4-AC3",
+        "story_id": "S4",
+        "given": "the selected team has no open requests",
+        "when": "the dashboard refreshes",
+        "then": "it shows an empty list with a “no open requests” message"
+      },
+      {
+        "id": "S4-AC4",
+        "story_id": "S4",
+        "given": "a request is marked as closed",
+        "when": "the dashboard updates",
+        "then": "the request no longer appears in the open‑request list"
+      },
+      {
+        "id": "S5-AC1",
+        "story_id": "S5",
+        "given": "a user attempts to log in",
+        "when": "they enter their hospital credentials",
+        "then": "authentication succeeds without requiring a separate password"
+      },
+      {
+        "id": "S5-AC2",
+        "story_id": "S5",
+        "given": "a user enters invalid hospital credentials",
+        "when": "they attempt to log in",
+        "then": "access is denied"
+      },
+      {
+        "id": "S5-AC3",
+        "story_id": "S5",
+        "given": "a user is logged in via hospital credentials",
+        "when": "they navigate the application",
+        "then": "their session is tied to the hospital login session"
+      },
+      {
+        "id": "S5-AC4",
+        "story_id": "S5",
+        "given": "a user clicks log out",
+        "when": "the session ends",
+        "then": "the user must re‑authenticate with hospital credentials for any further access"
+      },
+      {
+        "id": "S6-AC1",
+        "story_id": "S6",
+        "given": "a request has been marked as fixed by the engineering team",
+        "when": "the status changes to fixed",
+        "then": "the nurse who submitted the request receives a notification"
+      },
+      {
+        "id": "S6-AC2",
+        "story_id": "S6",
+        "given": "the nurse receives a fix notification",
+        "when": "they view the notification",
+        "then": "it includes the equipment identifier and the time of fix"
+      },
+      {
+        "id": "S6-AC3",
+        "story_id": "S6",
+        "given": "the nurse clicks the notification",
+        "when": "the request details open",
+        "then": "the request status is displayed as fixed"
+      },
+      {
+        "id": "S6-AC4",
+        "story_id": "S6",
+        "given": "the request is fixed but the nurse has not yet received a notification",
+        "when": "the nurse checks the system after five minutes",
+        "then": "the request status shows as fixed in the system"
+      },
+      {
+        "id": "S7-AC1",
+        "story_id": "S7",
+        "given": "the end of a month has passed",
+        "when": "the system generates the management report",
+        "then": "the report follows the format that Ravi will provide"
+      },
+      {
+        "id": "S7-AC2",
+        "story_id": "S7",
+        "given": "the monthly report has been generated",
+        "when": "management accesses it",
+        "then": "it contains the number of requests per engineering team and the average resolution time"
+      },
+      {
+        "id": "S7-AC3",
+        "story_id": "S7",
+        "given": "the report is generated",
+        "when": "it is saved in the system",
+        "then": "it is stored for the retention period defined by policy"
+      }
+    ],
+    "open_questions": [
+      {
+        "id": "Q1",
+        "topic": "downtime target",
+        "question": "What is the exact downtime target for equipment repairs that was mentioned but not decided?",
+        "related_story_ids": [
+          "S3",
+          "S4",
+          "S7"
+        ]
+      },
+      {
+        "id": "Q2",
+        "topic": "monthly report format",
+        "question": "What file format or template will Ravi provide for the monthly management report?",
+        "related_story_ids": [
+          "S7"
+        ]
+      },
+      {
+        "id": "Q3",
+        "topic": "nurse notification method",
+        "question": "Which notification channel should be used to inform nurses when equipment is fixed (e.g., email, SMS, in‑app alert)?",
+        "related_story_ids": [
+          "S6"
+        ]
+      },
+      {
+        "id": "Q4",
+        "topic": "equipment‑team mapping",
+        "question": "Are there any additional equipment categories beyond imaging, lab, and general that need specific routing rules?",
+        "related_story_ids": [
+          "S2"
+        ]
+      },
+      {
+        "id": "Q5",
+        "topic": "hospital authentication protocol",
+        "question": "What authentication protocol (e.g., SSO, LDAP) should be used for the hospital login integration?",
+        "related_story_ids": [
+          "S5"
+        ]
+      },
+      {
+        "id": "Q6",
+        "topic": "request submission latency",
+        "question": "What is the acceptable maximum response time for processing a maintenance request submission?",
+        "related_story_ids": [
+          "S1"
+        ]
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "N1",
+        "category": "security",
+        "statement": "System must authenticate all users via the hospital login without requiring separate passwords",
+        "measure": "",
+        "source_sentences": [
+          9
+        ]
+      },
+      {
+        "id": "N2",
+        "category": "availability",
+        "statement": "System should meet a defined downtime target for equipment repair notifications",
+        "measure": "",
+        "source_sentences": [
+          12
+        ]
+      },
+      {
+        "id": "N3",
+        "category": "retention",
+        "statement": "Generated monthly management reports must be retained for a defined period",
+        "measure": "",
+        "source_sentences": [
+          11
+        ]
+      },
+      {
+        "id": "N4",
+        "category": "latency",
+        "statement": "Maintenance request submissions should be processed within an acceptable response time",
+        "measure": "",
+        "source_sentences": [
+          5
+        ]
+      }
+    ],
+    "out_of_scope": []
+  }
+}

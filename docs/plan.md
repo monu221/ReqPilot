@@ -4,8 +4,8 @@ Scope: [product-brief.md](product-brief.md). Method: [method.md](method.md). Dat
 
 ## Working rules
 
-- **No live LLM calls until the owner says so.** Until then, all LLM code is tested against hand-written fake responses. Recording real responses (M3) waits for the go-ahead.
-- CI never makes live calls. Tests replay recorded responses (the JunctionLab pattern: `tests/data/llm/*.json` plus a `record_groq.py` script that is run by hand).
+- **Live LLM calls only with the owner's go-ahead.** The first go-ahead came on 2026-11-30 (schema check, recordings, M8). Each further batch of live calls needs its own go-ahead and budget.
+- CI never makes live calls. Tests replay recorded responses (the JunctionLab pattern, here `examples/recorded/*/*.json` plus `scripts/record_examples.py`, which is run by hand).
 - At the end of every milestone: commit, push, check that CI passes on Ubuntu and Windows, then stop.
 - The API key lives only in `.env` (git-ignored). It is never printed, logged or written into a recording.
 - JunctionLab (`../JunctionLab`) is read-only. Patterns are reused by copying them into this repo, never by editing that project.
@@ -16,6 +16,7 @@ Scope: [product-brief.md](product-brief.md). Method: [method.md](method.md). Dat
 | --- | --- | --- |
 | `llm.provider` | `groq` | brief |
 | `llm.groq.model` | `openai/gpt-oss-120b` (structured outputs) | same as JunctionLab |
+| `llm.groq.max_tokens` | 6500 (includes reasoning) | live check, 2026-11-30 (decision 9) |
 | `llm.calls_per_session` | 20 | owner, 2026-11-25 |
 | `llm.calls_per_day` | 100 (UTC date, counter in `var/llm_calls.json`) | owner, 2026-11-25 |
 | `checks.vague_words` | list from method §3 (`user-friendly`, `etc.`, `as appropriate`, …) | method §3 |
@@ -52,7 +53,7 @@ These follow the writer schema in method §1, which also covers non-functional a
 | M5 | Test cases and traceability (method §4) | Test cases only for accepted criteria. The matrix runs sentence → story → criterion → test case. It shows accepted stories with no test case and note sentences that nothing uses. Non-functional and out-of-scope items also appear as rows with their source sentences. | Unit tests on hand-built data |
 | M6 | Streamlit app | Paste or upload notes → numbered sentences → stories with criteria, the reviewer verdict and the Python checks → edit, accept or reject each story → test cases → matrix. Calls left in the session and day are shown. | Manual check plus an app smoke test |
 | M7 | Export | **CSV** (Jira import columns: Summary, Description, Acceptance Criteria, Issue Type, Labels) and **Markdown**. XLSX is optional, via openpyxl, if time allows. Only accepted items are exported. | Golden-file tests for each format |
-| M8 | Bundled examples | The three note sets ship with stored writer, reviewer and test-case output and run with no API key | The examples run in CI without a key |
+| M8 | Bundled examples | The three note sets ship with stored writer, reviewer and test-case output and run with no API key | The examples run in CI without a key. **Done 2026-11-30** with real recordings. |
 | M9 | Evaluation (method §5) | Runs on all the note sets available at that point (target 6). Per set it records recall against gold stories (an AI match pass, with N matches checked by hand and that N stated), invented facts, quality pass rate and reviewer value. Recall is also given for non-functional items and open questions. Out-of-scope items are checked so that none is written up as a story. The report is `docs/evaluation.md`. | The report states the sample size, that the developer wrote the notes, and that the notes and gold files were drafted with AI help and reviewed and edited by the owner |
 
 | M10 | GitHub Issues export | Each accepted story becomes one issue: title from the goal, body with the story, criteria, test cases and source sentences, plus labels. Runs through `gh` or the REST API with a token from `.env`. A dry-run mode writes the payloads to a file. | Tests check the dry-run payloads. No live GitHub calls run in CI. |
@@ -82,14 +83,20 @@ Recorded 2026-11-25.
 6. Three note sets are enough to build with. The target is 6 before the final evaluation.
 7. Build ahead (2026-11-25). M3–M7 were built against hand-written **fake** responses, with no live calls. The fakes live in `examples/demo/` (one set per note set) and `tests/data/fake/` (error cases). Each file is marked `"fake": true` with a FAKE label, and the loader refuses files without the marker. Until real recordings replace them, the app shows the demo sets as "Demo data, not real model output", and exports from them are marked the same way.
 8. XLSX export (optional in M7) is not built. CSV and Markdown are.
+9. Live check, 2026-11-30 (13 calls in total).
+   - `max_tokens: 4000` cut off the set 01 writer: it needs about 5,000 tokens, of which about 3,000 are reasoning. Groq's strict mode reports this as a 400 `json_validate_failed` ("max completion tokens reached"); the app now says "cut off" for it.
+   - `8000` is too much: Groq counts the prompt plus `max_tokens` against the free tier's 8,000 tokens per minute, and refused the set 02 reviewer with a 413 before generating anything. `6500` fits both ways (largest answer seen: 5,409 tokens, set 03 writer). The record script now waits 60 s between calls.
+   - Groq accepts the `$defs` references in strict mode. A bug in `strict_schema` stripped any *field* named `title` (it took the field for the JSON Schema keyword), so the test-case schema had no title and Groq enforced that. Fixed, with a test over every stage schema.
+   - Failed calls keep Groq's message and the model's rejected output (`failed_generation`) on the exception. The app shows them and saves them to `var/llm_errors/`; so does the record script.
+10. M8: the app's bundled examples replay the recordings in `examples/recorded/` and are labelled "Recorded model output (model, date)", not demo. The fakes in `examples/demo/` stay for tests only; anything built from them is still marked as demo data. `tests/test_replay.py` passes the recordings through the live code paths.
 
 ## Still needs live calls
 
 Run these once the Groq quota is free:
 
-1. **Check that the schemas work with Groq strict mode.** Make one writer call, one reviewer call and one test-case call on one set. Risks: whether `openai/gpt-oss-120b` accepts the `$defs` references, and whether `max_tokens: 4000` is enough for a full writer answer.
-2. **Record real output** for the three sets with `python scripts/record_examples.py --live`. That is 9 calls (3 per set), and the output goes to `examples/recorded/`.
-3. **M8.** Switch the bundled examples to the recordings and drop the demo label for them. Add replay tests on the recordings next to the fake-response tests.
+1. ~~Check that the schemas work with Groq strict mode.~~ Done 2026-11-30 (decision 9).
+2. ~~Record real output for the three sets.~~ Done 2026-11-30, in `examples/recorded/`.
+3. ~~M8.~~ Done 2026-11-30 (decision 10).
 4. **Prompt tuning.** Compare the real output with the gold files and adjust the writer and reviewer prompts. Each run costs 2–3 calls per set.
 5. **M9 evaluation.** About 4 calls per set (writer, reviewer, test cases, matching), so roughly 24 calls for 6 sets.
 
