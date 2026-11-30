@@ -1,0 +1,114 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 4500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.019699669,
+    "prompt_tokens": 3305,
+    "prompt_time": 0.145344874,
+    "completion_tokens": 1737,
+    "completion_time": 3.673637163,
+    "total_tokens": 5042,
+    "total_time": 3.818982037,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1092
+    }
+  },
+  "recorded_utc": "2026-11-30T10:23:12+00:00",
+  "set": "02_procurement",
+  "kind": "matching",
+  "content": {
+    "stories": [
+      {
+        "gold_id": "G-S1",
+        "generated_id": "S1",
+        "reason": "Both describe a requester submitting via an online form with required budget code and at least one quote."
+      },
+      {
+        "gold_id": "G-S2",
+        "generated_id": "S2",
+        "reason": "Both specify routing of purchase requests to approvers based on amount thresholds."
+      },
+      {
+        "gold_id": "G-S3",
+        "generated_id": "S3",
+        "reason": "Both give the requester ability to view the current status of their request at any time."
+      },
+      {
+        "gold_id": "G-S4",
+        "generated_id": "S4",
+        "reason": "Both provide a reminder to an approver when a request has been pending for a few days."
+      },
+      {
+        "gold_id": "G-S5",
+        "generated_id": "S5",
+        "reason": "Both allow an approver to reject a request and require a reason to be recorded."
+      },
+      {
+        "gold_id": "G-S6",
+        "generated_id": "S8",
+        "reason": "Both create an audit trail recording who approved/rejected each request and when."
+      },
+      {
+        "gold_id": "G-S7",
+        "generated_id": "S7",
+        "reason": "Both describe exporting fully approved requests to the ERP system."
+      }
+    ],
+    "non_functional": [],
+    "open_questions": [
+      {
+        "gold_id": "G-Q1",
+        "generated_ids": [
+          "Q4"
+        ],
+        "reason": "Both ask how many days constitute the \"few days\" reminder period."
+      },
+      {
+        "gold_id": "G-Q2",
+        "generated_ids": [
+          "Q1",
+          "Q2"
+        ],
+        "reason": "Both query the exact handling of amounts at 5,000 EUR and 50,000 EUR."
+      },
+      {
+        "gold_id": "G-Q3",
+        "generated_ids": [],
+        "reason": "No generated question addresses VAT inclusion."
+      },
+      {
+        "gold_id": "G-Q4",
+        "generated_ids": [
+          "Q3"
+        ],
+        "reason": "Both seek definition of \"urgent\" and who can mark a request urgent."
+      },
+      {
+        "gold_id": "G-Q5",
+        "generated_ids": [],
+        "reason": "No generated question covers deputy/escalation when an approver is absent."
+      },
+      {
+        "gold_id": "G-Q6",
+        "generated_ids": [
+          "Q6"
+        ],
+        "reason": "Both ask whether exporting to the ERP system is technically feasible."
+      },
+      {
+        "gold_id": "G-Q7",
+        "generated_ids": [
+          "R4"
+        ],
+        "reason": "Both inquire about the retention period for audit‑trail records."
+      }
+    ],
+    "out_of_scope": []
+  }
+}

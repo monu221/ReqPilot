@@ -1,0 +1,112 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 4500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.215735094,
+    "prompt_tokens": 2712,
+    "prompt_time": 0.125034978,
+    "completion_tokens": 1988,
+    "completion_time": 4.178476978,
+    "total_tokens": 4700,
+    "total_time": 4.303511956,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1391
+    }
+  },
+  "recorded_utc": "2026-11-30T10:46:19+00:00",
+  "set": "05_dashboard",
+  "kind": "matching",
+  "content": {
+    "stories": [
+      {
+        "gold_id": "G-S1",
+        "generated_id": "S1",
+        "reason": "Same role (head of outpatient services) and goal (waiting times per clinic per month)."
+      },
+      {
+        "gold_id": "G-S2",
+        "generated_id": "",
+        "reason": "Generated story S2 targets clinic managers, not the head of outpatient services."
+      },
+      {
+        "gold_id": "G-S3",
+        "generated_id": "S3",
+        "reason": "Matches finance controller need to see revenue alongside activity."
+      },
+      {
+        "gold_id": "G-S4",
+        "generated_id": "S4",
+        "reason": "Exactly the same confidentiality requirement for clinic managers."
+      },
+      {
+        "gold_id": "G-S5",
+        "generated_id": "S6",
+        "reason": "Provides date‑range and doctor filtering; role difference (clinic manager vs generic user) is acceptable."
+      },
+      {
+        "gold_id": "G-S6",
+        "generated_id": "S7",
+        "reason": "Both describe PDF export for the monthly board meeting."
+      }
+    ],
+    "non_functional": [
+      {
+        "gold_id": "G-N1",
+        "generated_id": "N1",
+        "reason": "Both state that data must be refreshed daily."
+      },
+      {
+        "gold_id": "G-N2",
+        "generated_id": "",
+        "reason": "No generated item mentions Power BI as the implementation platform."
+      }
+    ],
+    "open_questions": [
+      {
+        "gold_id": "G-Q1",
+        "generated_ids": [
+          "Q1"
+        ],
+        "reason": "Asks for a standardized definition of waiting time."
+      },
+      {
+        "gold_id": "G-Q2",
+        "generated_ids": [
+          "Q2"
+        ],
+        "reason": "Inquires about waiting‑time targets for clinics lacking them."
+      },
+      {
+        "gold_id": "G-Q3",
+        "generated_ids": [
+          "Q3"
+        ],
+        "reason": "Directly asks whether mobile access will be provided."
+      },
+      {
+        "gold_id": "G-Q4",
+        "generated_ids": [],
+        "reason": "No generated question covers which roles besides clinic managers see all clinics."
+      },
+      {
+        "gold_id": "G-Q5",
+        "generated_ids": [
+          "R3"
+        ],
+        "reason": "R3 asks about the SLA/time for the daily data refresh."
+      },
+      {
+        "gold_id": "G-Q6",
+        "generated_ids": [],
+        "reason": "No generated question addresses historical data retention."
+      }
+    ],
+    "out_of_scope": []
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 4500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.020227709,
+    "prompt_tokens": 3266,
+    "prompt_time": 0.14993909,
+    "completion_tokens": 2084,
+    "completion_time": 5.503528722,
+    "total_tokens": 5350,
+    "total_time": 5.653467812,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1511
+    }
+  },
+  "recorded_utc": "2026-11-30T10:24:18+00:00",
+  "set": "03_lab_results",
+  "kind": "matching",
+  "content": {
+    "stories": [
+      {
+        "gold_id": "G-S1",
+        "generated_id": "",
+        "reason": "No generated story addresses clinician consumption of validated results."
+      },
+      {
+        "gold_id": "G-S2",
+        "generated_id": "S4",
+        "reason": "Both address sending results only when patient consented, satisfying the privacy requirement."
+      },
+      {
+        "gold_id": "G-S3",
+        "generated_id": "S2",
+        "reason": "Both describe corrected results replacing earlier versions in NHX."
+      },
+      {
+        "gold_id": "G-S4",
+        "generated_id": "S5",
+        "reason": "Both require each message to be authenticated with an NHX token."
+      },
+      {
+        "gold_id": "G-S5",
+        "generated_id": "S6",
+        "reason": "Both specify queuing and retry of messages when NHX is unavailable."
+      },
+      {
+        "gold_id": "G-S6",
+        "generated_id": "S7",
+        "reason": "Both provide a visible rejection list with reasons for correction."
+      }
+    ],
+    "non_functional": [
+      {
+        "gold_id": "G-N1",
+        "generated_id": "N1",
+        "reason": "Both state a volume of roughly 3,000 results per day with a morning peak."
+      },
+      {
+        "gold_id": "G-N2",
+        "generated_id": "N2",
+        "reason": "Both express a latency requirement of \"near real time\"."
+      }
+    ],
+    "open_questions": [
+      {
+        "gold_id": "G-Q1",
+        "generated_ids": [
+          "Q6"
+        ],
+        "reason": "Q6 directly asks for the specific latency that defines \"near real time\"."
+      },
+      {
+        "gold_id": "G-Q2",
+        "generated_ids": [],
+        "reason": "No generated question addresses peak‑load numbers per hour."
+      },
+      {
+        "gold_id": "G-Q3",
+        "generated_ids": [
+          "Q4"
+        ],
+        "reason": "Q4 asks about retry interval and maximum attempts, covering the retry frequency aspect."
+      },
+      {
+        "gold_id": "G-Q4",
+        "generated_ids": [
+          "Q5"
+        ],
+        "reason": "Q5 asks who is responsible for reviewing and fixing rejected messages."
+      },
+      {
+        "gold_id": "G-Q5",
+        "generated_ids": [
+          "R2"
+        ],
+        "reason": "R2 asks about handling a patient revoking consent after a result has been sent."
+      },
+      {
+        "gold_id": "G-Q6",
+        "generated_ids": [
+          "Q8"
+        ],
+        "reason": "Q8 asks how consent is stored and indicated per lab result, covering the per‑result vs per‑patient check."
+      },
+      {
+        "gold_id": "G-Q7",
+        "generated_ids": [
+          "Q7"
+        ],
+        "reason": "Q7 asks for the target go‑live date before the national deadline."
+      },
+      {
+        "gold_id": "G-Q8",
+        "generated_ids": [
+          "R5"
+        ],
+        "reason": "R5 asks which FHIR profile or version must be used for NHX acceptance."
+      }
+    ],
+    "out_of_scope": [
+      {
+        "gold_id": "G-X1",
+        "out_of_scope_id": "",
+        "story_ids": [
+          "S3"
+        ],
+        "reason": "Generated story S3 creates a phone‑call feature for critical results, which the gold answer marks as out of scope."
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+STORY 1: As a biomedical engineering lead, I want all active equipment records moved from the old database to the new maintenance system, so that the team works in one system.
+AC1: Given an active asset in the old database, when the migration runs, then it exists in the new system with all agreed fields.
+
+STORY 2: As a biomedical engineer, I want at least the last 5 years of maintenance history migrated, so that I can see past repairs.
+AC1: Given an asset with maintenance records from the last 5 years, when it is migrated, then those records appear in its history in the new system.
+
+STORY 3: As a finance asset accountant, I want purchase value and depreciation data migrated, so that finance records stay complete.
+AC1: Given an asset with purchase value and depreciation data, when it is migrated, then those values match the old record.
+
+STORY 4: As a finance asset accountant, I want a reconciliation report comparing migrated assets with the old records, so that I can confirm nothing was lost or changed.
+AC1: Given the migration has run, when I open the reconciliation report, then it lists counts and every asset whose migrated values differ from the old record.
+
+STORY 5: As a biomedical engineer, I want to find assets by their old asset number, so that I can locate equipment using existing labels.
+AC1: Given an asset was migrated, when I search by its old asset number, then the asset is found.
+
+STORY 6: As a data analyst, I want duplicates and missing serial numbers resolved before migration, so that the new system starts with clean data.
+AC1: Given the agreed cleansing rules, when the cleansing runs, then duplicates are merged or flagged and assets without serial numbers are listed for correction.
+
+STORY 7: As an IT project manager, I want a test migration in a test environment first, so that problems are found before cutover.
+AC1: Given the test environment, when the test migration runs, then the reconciliation report is produced and reviewed before the cutover is approved.
+
+STORY 8: As an IT project manager, I want the old system set to read-only after cutover, so that no new data is entered there.
+AC1: Given cutover is complete, when a user opens the old database, then records can be viewed but not changed.
+
+NON-FUNCTIONAL:
+- Volume: about 12,000 assets.
+- Cutover within a weekend.
+
+OUT OF SCOPE: none stated
+
+OPEN QUESTIONS:
+- What are the data cleansing rules, and who approves them?
+- Decommissioned assets: migrate or archive?
+- Does "at least 5 years" mean exactly 5, or is older history wanted if available?
+- Which fields must be migrated, and how do old fields map to new ones?
+- What is the acceptance threshold for the reconciliation, and who signs off?
+- What is the rollback plan if the cutover fails?
+- When is the go-live date, given the vendor dependency?
+- How long must the old read-only system be kept?

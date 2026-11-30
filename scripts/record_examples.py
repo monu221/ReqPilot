@@ -21,7 +21,6 @@ import argparse
 import json
 import sys
 import time
-from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,55 +31,16 @@ from reqpilot.config import get_config  # noqa: E402
 from reqpilot.examples import NOTES_DIR, RECORDED_DIR, TITLES  # noqa: E402
 from reqpilot.models import StoryStatus  # noqa: E402
 from reqpilot.notes import split_notes  # noqa: E402
+from reqpilot.recording import Capture, save_recording  # noqa: E402
 
 KINDS = ("writer", "reviewer", "test_cases")
 PAUSE_S = 60  # the free tier allows 8000 tokens per minute; one call can use most of it
 
 
-class Capture(llm.httpx2.HTTPTransport):
-    """Passes requests to the network and keeps the last answer's content and usage."""
-
-    last_content: str | None = None
-    last_usage: dict | None = None
-
-    def handle_request(self, request):
-        response = super().handle_request(request)
-        body = response.read()
-        try:
-            data = json.loads(body)
-            self.last_usage = data.get("usage")
-            self.last_content = data["choices"][0]["message"]["content"]
-        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
-            self.last_content = None
-        headers = {
-            k: v
-            for k, v in response.headers.items()
-            if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")
-        }
-        return llm.httpx2.Response(response.status_code, headers=headers, content=body)
-
-
 def save(set_name: str, kind: str, content: str | None, cfg, usage: dict | None) -> None:
-    path = RECORDED_DIR / set_name / f"{kind}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    data = {
-        "fake": False,
-        "source": "live",
-        "label": llm.RECORDED_LABEL,
-        "model": cfg.llm.groq.model,
-        "settings": {
-            "max_tokens": (
-                cfg.llm.groq.reviewer_max_tokens if kind == "reviewer" else cfg.llm.groq.max_tokens
-            ),
-            "reasoning_effort": cfg.llm.groq.reasoning_effort,
-        },
-        "usage": usage,
-        "recorded_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "set": set_name,
-        "kind": kind,
-        "content": json.loads(content) if content else None,
-    }
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    groq = cfg.llm.groq
+    max_tokens = groq.reviewer_max_tokens if kind == "reviewer" else groq.max_tokens
+    path = save_recording(RECORDED_DIR, set_name, kind, content, cfg, usage, max_tokens)
     print(f"  saved {path.relative_to(ROOT)}  usage={usage}")
 
 

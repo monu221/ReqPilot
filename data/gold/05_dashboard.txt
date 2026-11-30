@@ -1,0 +1,31 @@
+STORY 1: As the head of outpatient services, I want to see waiting times per clinic and per month, so that I can identify clinics with long waits.
+AC1: Given I open the dashboard, when I select a month, then I see the waiting time for each clinic.
+
+STORY 2: As the head of outpatient services, I want to see appointments, no-shows and cancellations per clinic, so that I can compare clinic activity.
+AC1: Given I select a clinic and date range, when the dashboard loads, then it shows the number of appointments, no-shows and cancellations.
+
+STORY 3: As a finance controller, I want to see revenue per clinic next to its activity, so that I can relate income to workload.
+AC1: Given I select a clinic and month, when the dashboard loads, then revenue is shown alongside appointments.
+
+STORY 4: As a clinic manager, I want to see only my own clinic's data, so that other clinics' data stays confidential.
+AC1: Given I am a clinic manager, when I open the dashboard, then I see only my clinic's data.
+
+STORY 5: As a dashboard user, I want to filter by date range and by doctor, so that I can analyse specific periods and staff.
+AC1: Given I set a date range and a doctor, when I apply the filter, then all figures show only matching appointments.
+
+STORY 6: As the head of outpatient services, I want to export the dashboard to PDF, so that I can present it at the monthly board meeting.
+AC1: Given the dashboard is open, when I export, then a PDF with the current view is created.
+
+NON-FUNCTIONAL:
+- Data refreshed daily (after the overnight data warehouse load).
+- Built in Power BI (company standard).
+
+OUT OF SCOPE: none stated
+
+OPEN QUESTIONS:
+- What is the common definition of "waiting time" across clinics?
+- Should waiting-time targets be shown, and what about clinics without targets?
+- Is mobile access needed for version 1?
+- Which roles besides clinic managers see all clinics?
+- At what time is the daily refresh complete, and what if the overnight load fails?
+- How far back should historical data go?

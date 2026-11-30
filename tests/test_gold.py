@@ -37,6 +37,9 @@ def test_every_gold_file_parses_with_expected_counts():
         "01_maintenance": (6, 8, 0, 0, 7),
         "02_procurement": (7, 12, 0, 0, 7),
         "03_lab_results": (6, 9, 2, 1, 8),
+        "04_access": (6, 8, 0, 1, 7),
+        "05_dashboard": (6, 6, 2, 0, 6),
+        "06_migration": (8, 8, 2, 0, 8),
     }
 
 

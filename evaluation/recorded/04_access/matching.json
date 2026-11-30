@@ -1,0 +1,113 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 4500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.289606981,
+    "prompt_tokens": 2688,
+    "prompt_time": 0.178423866,
+    "completion_tokens": 1291,
+    "completion_time": 2.6985275,
+    "total_tokens": 3979,
+    "total_time": 2.876951366,
+    "completion_tokens_details": {
+      "reasoning_tokens": 823
+    }
+  },
+  "recorded_utc": "2026-11-30T10:27:33+00:00",
+  "set": "04_access",
+  "kind": "matching",
+  "content": {
+    "stories": [
+      {
+        "gold_id": "G-S1",
+        "generated_id": "S1",
+        "reason": "S1 provides HR single entry with automatic request, matching G-S1 goal."
+      },
+      {
+        "gold_id": "G-S2",
+        "generated_id": "S2",
+        "reason": "S2 lets manager approve required systems, covering G-S2."
+      },
+      {
+        "gold_id": "G-S3",
+        "generated_id": "S3",
+        "reason": "S3 adds finance approver step, aligning with G-S3."
+      },
+      {
+        "gold_id": "G-S4",
+        "generated_id": "S6",
+        "reason": "S6 shows access requests in ticket portal, same need as G-S4."
+      },
+      {
+        "gold_id": "G-S5",
+        "generated_id": "S4",
+        "reason": "S4 revokes all access for leavers on last day, matching G-S5."
+      },
+      {
+        "gold_id": "G-S6",
+        "generated_id": "S5",
+        "reason": "S5 enables regular manager review of team access, fulfilling G-S6."
+      }
+    ],
+    "non_functional": [],
+    "open_questions": [
+      {
+        "gold_id": "G-Q1",
+        "generated_ids": [
+          "Q1"
+        ],
+        "reason": "Q1 asks about agreed review frequency, same as G-Q1."
+      },
+      {
+        "gold_id": "G-Q2",
+        "generated_ids": [],
+        "reason": "No generated question addresses missing manager confirmation."
+      },
+      {
+        "gold_id": "G-Q3",
+        "generated_ids": [
+          "Q2"
+        ],
+        "reason": "Q2 queries contractor applicability, covering G-Q3."
+      },
+      {
+        "gold_id": "G-Q4",
+        "generated_ids": [
+          "Q3"
+        ],
+        "reason": "Q3 asks if HR can auto‑send data, matching G-Q4."
+      },
+      {
+        "gold_id": "G-Q5",
+        "generated_ids": [
+          "R1"
+        ],
+        "reason": "R1 concerns process for revoking leaver access on last day, addressing G-Q5."
+      },
+      {
+        "gold_id": "G-Q6",
+        "generated_ids": [],
+        "reason": "No generated question about approval when manager absent."
+      },
+      {
+        "gold_id": "G-Q7",
+        "generated_ids": [],
+        "reason": "No generated question about readiness of new starter access before start date."
+      }
+    ],
+    "out_of_scope": [
+      {
+        "gold_id": "G-X1",
+        "out_of_scope_id": "X1",
+        "story_ids": [],
+        "reason": "X1 repeats the password‑reset statement, matching G-X1, and no story treats it as a feature."
+      }
+    ]
+  }
+}

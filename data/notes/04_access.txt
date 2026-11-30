@@ -1,0 +1,16 @@
+Workshop: user access requests, 3 Dec
+Organisation: Harbourline Logistics (invented), about 400 staff
+Attendees: IT service manager (Sven), HR business partner (Aylin), finance team lead (Petra), information security officer (Kofi)
+
+- new starters often have no laptop access on their first day
+- HR sends a start date by email today, IT creates accounts manually
+- Aylin: HR should enter the new starter once, IT gets the request automatically
+- manager must approve which systems the new starter needs
+- Petra: access to the finance system needs an extra approval by finance
+- Kofi: leavers must lose all access on their last working day
+- access should be reviewed regularly, Kofi wants managers to confirm their team's access
+- review frequency not agreed, quarterly or twice a year was discussed
+- Sven: requests should be visible in the existing ticket portal
+- password resets stay with the service desk as today
+- contractors: unclear whether the same process applies
+- Sven to check if the HR system can send data automatically

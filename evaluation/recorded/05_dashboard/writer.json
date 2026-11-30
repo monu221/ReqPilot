@@ -1,0 +1,204 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 6500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.054818692,
+    "prompt_tokens": 2150,
+    "prompt_time": 0.114243376,
+    "completion_tokens": 3439,
+    "completion_time": 7.206954215,
+    "total_tokens": 5589,
+    "total_time": 7.321197591,
+    "completion_tokens_details": {
+      "reasoning_tokens": 2523
+    }
+  },
+  "recorded_utc": "2026-11-30T10:28:41+00:00",
+  "set": "05_dashboard",
+  "kind": "writer",
+  "content": {
+    "stories": [
+      {
+        "id": "S1",
+        "role": "head of outpatient services",
+        "goal": "to view waiting times per clinic and per month",
+        "benefit": "waiting times per clinic and per month are available for review",
+        "source_sentences": [
+          5
+        ]
+      },
+      {
+        "id": "S2",
+        "role": "clinic manager",
+        "goal": "to view number of appointments, no-shows and cancellations per clinic",
+        "benefit": "appointment, no-show and cancellation numbers per clinic are available",
+        "source_sentences": [
+          6
+        ]
+      },
+      {
+        "id": "S3",
+        "role": "finance controller",
+        "goal": "to see revenue per clinic next to activity",
+        "benefit": "revenue per clinic alongside activity is visible",
+        "source_sentences": [
+          7
+        ]
+      },
+      {
+        "id": "S4",
+        "role": "clinic manager",
+        "goal": "to see only their own clinic's data",
+        "benefit": "clinic managers only see data for their own clinic",
+        "source_sentences": [
+          8
+        ]
+      },
+      {
+        "id": "S5",
+        "role": "clinic manager",
+        "goal": "to have data refreshed daily",
+        "benefit": "the information is up to date each day",
+        "source_sentences": [
+          9
+        ]
+      },
+      {
+        "id": "S6",
+        "role": "clinic manager",
+        "goal": "to filter data by date range and by doctor",
+        "benefit": "users can view data for specific date ranges and doctors",
+        "source_sentences": [
+          10
+        ]
+      },
+      {
+        "id": "S7",
+        "role": "head of outpatient services",
+        "goal": "to export the dashboard to PDF for the monthly board meeting",
+        "benefit": "the board receives a PDF report for the monthly meeting",
+        "source_sentences": [
+          12
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "id": "S1-AC1",
+        "story_id": "S1",
+        "given": "waiting time data is loaded in the system",
+        "when": "the head of outpatient services accesses the dashboard",
+        "then": "waiting times per clinic and per month are displayed"
+      },
+      {
+        "id": "S2-AC1",
+        "story_id": "S2",
+        "given": "appointment data is loaded in the system",
+        "when": "the clinic manager views the dashboard",
+        "then": "the number of appointments, no-shows and cancellations are shown per clinic"
+      },
+      {
+        "id": "S3-AC1",
+        "story_id": "S3",
+        "given": "revenue and activity data are loaded in the system",
+        "when": "the finance controller views the dashboard",
+        "then": "revenue per clinic is displayed alongside activity metrics"
+      },
+      {
+        "id": "S4-AC1",
+        "story_id": "S4",
+        "given": "the user is authenticated as a clinic manager",
+        "when": "they access the dashboard",
+        "then": "they only see data for their own clinic"
+      },
+      {
+        "id": "S5-AC1",
+        "story_id": "S5",
+        "given": "the data warehouse has completed its overnight load",
+        "when": "a user accesses the dashboard after the load",
+        "then": "the displayed data reflects the latest day's information"
+      },
+      {
+        "id": "S6-AC1",
+        "story_id": "S6",
+        "given": "the dashboard is loaded with data",
+        "when": "the clinic manager selects a date range and a doctor filter",
+        "then": "the displayed results are limited to the selected date range and doctor"
+      },
+      {
+        "id": "S7-AC1",
+        "story_id": "S7",
+        "given": "the dashboard view is prepared for the month",
+        "when": "the head of outpatient services selects export to PDF",
+        "then": "a PDF file is generated for the monthly board meeting"
+      }
+    ],
+    "open_questions": [
+      {
+        "id": "Q1",
+        "topic": "waiting time definition",
+        "question": "What standardized definition of \"waiting time\" should be used across all clinics?",
+        "related_story_ids": [
+          "S1",
+          "S2"
+        ]
+      },
+      {
+        "id": "Q2",
+        "topic": "waiting time targets",
+        "question": "What are the waiting time targets for clinics that currently do not have them?",
+        "related_story_ids": [
+          "S1"
+        ]
+      },
+      {
+        "id": "Q3",
+        "topic": "mobile access decision",
+        "question": "Will mobile access be provided, and if so, which platforms and features are required?",
+        "related_story_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7"
+        ]
+      },
+      {
+        "id": "Q4",
+        "topic": "PDF export layout",
+        "question": "What layout and content should the PDF export include for the monthly board meeting?",
+        "related_story_ids": [
+          "S7"
+        ]
+      },
+      {
+        "id": "Q5",
+        "topic": "data refresh ownership",
+        "question": "Who is responsible for ensuring the data warehouse loads overnight and the data is refreshed daily?",
+        "related_story_ids": [
+          "S5"
+        ]
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "N1",
+        "category": "freshness",
+        "statement": "Data should be refreshed daily",
+        "measure": "daily",
+        "source_sentences": [
+          9
+        ]
+      }
+    ],
+    "out_of_scope": []
+  }
+}

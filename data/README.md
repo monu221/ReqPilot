@@ -31,5 +31,8 @@ Gold files are the reference answer, so they must also meet the quality rules in
 | 01_maintenance | Equipment maintenance requests | 6 | Complete |
 | 02_procurement | Purchase request approvals | 7 | Complete |
 | 03_lab_results | Lab results to a national health record | 6 | Complete |
+| 04_access | Held-out test set | 6 | Complete |
+| 05_dashboard | Held-out test set | 6 | Complete |
+| 06_migration | Held-out test set | 8 | Complete |
 
-Three sets are enough to build with. The owner will add more before the final evaluation, with a target of 6.
+Sets 01-03 were used to build the tool and tune the prompts. Sets 04-06 are the **held-out test set**: the owner wrote them after the prompts were frozen (2026-11-30), and they were used only for the final evaluation ([../docs/evaluation.md](../docs/evaluation.md)), never for tuning.

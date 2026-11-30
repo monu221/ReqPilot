@@ -1,0 +1,135 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 4500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.217455873,
+    "prompt_tokens": 3117,
+    "prompt_time": 0.156555482,
+    "completion_tokens": 2036,
+    "completion_time": 4.2749445139999995,
+    "total_tokens": 5153,
+    "total_time": 4.431499996,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1401
+    }
+  },
+  "recorded_utc": "2026-11-30T12:04:51+00:00",
+  "set": "06_migration",
+  "kind": "matching",
+  "content": {
+    "stories": [
+      {
+        "gold_id": "G-S1",
+        "generated_id": "S7",
+        "reason": "Generated story S7 covers migrating the entire medical equipment register from the old Access database to the new system, matching the goal of moving all active equipment records."
+      },
+      {
+        "gold_id": "G-S2",
+        "generated_id": "S1",
+        "reason": "Both stories target migrating at least the last 5 years of maintenance history for engineers."
+      },
+      {
+        "gold_id": "G-S3",
+        "generated_id": "S2",
+        "reason": "Both request migration of purchase value and depreciation data for finance accounting."
+      },
+      {
+        "gold_id": "G-S4",
+        "generated_id": "S4",
+        "reason": "Both ask for a reconciliation report that compares migrated assets with the old records."
+      },
+      {
+        "gold_id": "G-S5",
+        "generated_id": "S5",
+        "reason": "Both enable engineers to locate assets using the old asset number."
+      },
+      {
+        "gold_id": "G-S6",
+        "generated_id": "S3",
+        "reason": "Both describe cleaning duplicate and missing‑serial‑number data before migration."
+      },
+      {
+        "gold_id": "G-S7",
+        "generated_id": "S6",
+        "reason": "Both require a test migration in a test environment prior to cut‑over."
+      },
+      {
+        "gold_id": "G-S8",
+        "generated_id": "",
+        "reason": "No generated story addresses making the old system read‑only after cut‑over."
+      }
+    ],
+    "non_functional": [
+      {
+        "gold_id": "G-N1",
+        "generated_id": "N2",
+        "reason": "Both specify a volume of approximately 12,000 assets."
+      },
+      {
+        "gold_id": "G-N2",
+        "generated_id": "N1",
+        "reason": "Both state that cut‑over must be performed over a weekend."
+      }
+    ],
+    "open_questions": [
+      {
+        "gold_id": "G-Q1",
+        "generated_ids": [
+          "Q2",
+          "R6"
+        ],
+        "reason": "Q2 asks about the specific data‑cleansing rules; R6 asks who approves the cleaned data, together covering the cleansing‑rules question."
+      },
+      {
+        "gold_id": "G-Q2",
+        "generated_ids": [
+          "Q3"
+        ],
+        "reason": "Q3 directly asks whether decommissioned assets should be migrated or archived."
+      },
+      {
+        "gold_id": "G-Q3",
+        "generated_ids": [
+          "Q1"
+        ],
+        "reason": "Q1 asks what to do with records that are exactly 5 years old, matching the ambiguity about the \"at least 5 years\" clause."
+      },
+      {
+        "gold_id": "G-Q4",
+        "generated_ids": [],
+        "reason": "No generated question addresses field‑mapping or required fields."
+      },
+      {
+        "gold_id": "G-Q5",
+        "generated_ids": [],
+        "reason": "No generated question covers acceptance thresholds or sign‑off for the reconciliation report."
+      },
+      {
+        "gold_id": "G-Q6",
+        "generated_ids": [
+          "R2"
+        ],
+        "reason": "R2 asks about the rollback plan if migration encounters critical errors, matching the rollback‑plan question."
+      },
+      {
+        "gold_id": "G-Q7",
+        "generated_ids": [
+          "Q5"
+        ],
+        "reason": "Q5 asks for the planned go‑live date, covering the vendor‑dependency timing question."
+      },
+      {
+        "gold_id": "G-Q8",
+        "generated_ids": [],
+        "reason": "No generated question concerns how long the old read‑only system must be retained."
+      }
+    ],
+    "out_of_scope": []
+  }
+}

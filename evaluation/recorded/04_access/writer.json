@@ -1,0 +1,190 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 6500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.023481007,
+    "prompt_tokens": 2175,
+    "prompt_time": 0.107856792,
+    "completion_tokens": 3135,
+    "completion_time": 6.658593902,
+    "total_tokens": 5310,
+    "total_time": 6.7664506939999995,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1917
+    }
+  },
+  "recorded_utc": "2026-11-30T10:25:25+00:00",
+  "set": "04_access",
+  "kind": "writer",
+  "content": {
+    "stories": [
+      {
+        "id": "S1",
+        "role": "HR business partner",
+        "goal": "to have the new starter request automatically sent to IT after HR enters the starter once",
+        "benefit": "duplicate data entry is avoided and IT receives the request promptly",
+        "source_sentences": [
+          6
+        ]
+      },
+      {
+        "id": "S2",
+        "role": "manager",
+        "goal": "to approve which systems the new starter needs",
+        "benefit": "access is granted only to approved systems",
+        "source_sentences": [
+          7
+        ]
+      },
+      {
+        "id": "S3",
+        "role": "finance approver",
+        "goal": "to provide extra approval for finance system access",
+        "benefit": "finance data is protected by additional oversight",
+        "source_sentences": [
+          8
+        ]
+      },
+      {
+        "id": "S4",
+        "role": "information security officer",
+        "goal": "to revoke all access for leavers on their last working day",
+        "benefit": "former employees no longer have system access",
+        "source_sentences": [
+          9
+        ]
+      },
+      {
+        "id": "S5",
+        "role": "manager",
+        "goal": "to review and confirm their team's access regularly",
+        "benefit": "access remains appropriate and compliant",
+        "source_sentences": [
+          10
+        ]
+      },
+      {
+        "id": "S6",
+        "role": "IT service manager",
+        "goal": "to see access requests in the existing ticket portal",
+        "benefit": "IT can track and act on requests efficiently",
+        "source_sentences": [
+          12
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "id": "S1-AC1",
+        "story_id": "S1",
+        "given": "HR enters a new starter into the HR system",
+        "when": "the entry is saved",
+        "then": "an access request is automatically created for IT without manual intervention"
+      },
+      {
+        "id": "S2-AC1",
+        "story_id": "S2",
+        "given": "an access request for a new starter exists",
+        "when": "the manager reviews the request",
+        "then": "the manager can select which systems are approved and submit the approval"
+      },
+      {
+        "id": "S2-AC2",
+        "story_id": "S2",
+        "given": "the manager has approved specific systems",
+        "when": "the provisioning process runs",
+        "then": "only the approved systems are provisioned for the new starter"
+      },
+      {
+        "id": "S3-AC1",
+        "story_id": "S3",
+        "given": "the access request includes finance system access",
+        "when": "the finance approver reviews the request",
+        "then": "the finance approver can approve or reject finance system access"
+      },
+      {
+        "id": "S3-AC2",
+        "story_id": "S3",
+        "given": "the finance approver has approved finance system access",
+        "when": "the provisioning process runs",
+        "then": "finance system access is granted only after finance approval"
+      },
+      {
+        "id": "S4-AC1",
+        "story_id": "S4",
+        "given": "an employee's last working day is recorded in the system",
+        "when": "that date arrives",
+        "then": "all system access for that employee is removed"
+      },
+      {
+        "id": "S5-AC1",
+        "story_id": "S5",
+        "given": "the scheduled review period is reached",
+        "when": "the manager receives a review task",
+        "then": "the manager can confirm, modify, or revoke each team member's access"
+      },
+      {
+        "id": "S5-AC2",
+        "story_id": "S5",
+        "given": "the manager has completed the review",
+        "when": "the review is submitted",
+        "then": "the system records the manager's confirmations and updates access accordingly"
+      },
+      {
+        "id": "S6-AC1",
+        "story_id": "S6",
+        "given": "an access request has been generated",
+        "when": " IT opens the existing ticket portal",
+        "then": "the request appears as a ticket in the portal"
+      }
+    ],
+    "open_questions": [
+      {
+        "id": "Q1",
+        "topic": "review frequency decision",
+        "question": "What is the agreed frequency for regular access reviews (quarterly or twice a year)?",
+        "related_story_ids": [
+          "S5"
+        ]
+      },
+      {
+        "id": "Q2",
+        "topic": "contractor process applicability",
+        "question": "Should contractors follow the same access request and approval process as employees?",
+        "related_story_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6"
+        ]
+      },
+      {
+        "id": "Q3",
+        "topic": "HR system data export",
+        "question": "Can the HR system automatically send new starter data to the access request system?",
+        "related_story_ids": [
+          "S1"
+        ]
+      }
+    ],
+    "non_functional": [],
+    "out_of_scope": [
+      {
+        "id": "X1",
+        "statement": "Password resets remain handled by the service desk as they are today.",
+        "reason": "unchanged process",
+        "source_sentences": [
+          13
+        ]
+      }
+    ]
+  }
+}

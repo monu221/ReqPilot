@@ -1,0 +1,33 @@
+STORY 1: As an HR business partner, I want to enter a new starter once and have the access request created automatically, so that IT does not depend on emails.
+AC1: Given I enter a new starter with a start date, when I save, then an access request is created for IT with the starter's details.
+AC2: Given a required field is missing, when I save, then the starter is not saved and the missing field is shown.
+
+STORY 2: As a manager, I want to approve which systems my new starter needs, so that only required access is granted.
+AC1: Given an access request for my new starter, when I select systems and approve, then IT receives the approved list.
+AC2: Given I have not approved, when IT opens the request, then it is shown as waiting for manager approval.
+
+STORY 3: As a finance team lead, I want to approve requests for finance system access, so that finance data is protected.
+AC1: Given a request includes the finance system, when the manager has approved, then the request also needs finance approval before access is granted.
+
+STORY 4: As an IT service desk agent, I want access requests to appear in the existing ticket portal, so that I can work on them with my other tickets.
+AC1: Given an approved access request, when it is created, then it appears as a ticket in the portal.
+
+STORY 5: As an information security officer, I want leavers to lose all access on their last working day, so that former staff cannot use company systems.
+AC1: Given a leaver's last working day is recorded, when that day ends, then all their accounts are disabled.
+
+STORY 6: As a manager, I want to regularly confirm my team's access, so that access no longer needed is removed.
+AC1: Given an access review is due, when I open it, then I see each team member's access and can confirm or remove it.
+
+NON-FUNCTIONAL: none stated
+
+OUT OF SCOPE:
+- Password resets stay with the service desk (unchanged process).
+
+OPEN QUESTIONS:
+- Review frequency: quarterly or twice a year?
+- What happens to access a manager does not confirm in a review?
+- Does the process apply to contractors?
+- Can the HR system send data automatically (Sven to check)? If not, how is the request created?
+- When exactly is access removed: end of the last working day, or a set time?
+- Who approves when the manager is absent?
+- Must new starter access be ready before the start date, and how many days before?

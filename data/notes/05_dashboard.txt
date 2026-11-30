@@ -1,0 +1,16 @@
+Workshop: outpatient performance dashboard, 5 Dec
+Organisation: Riverside Hospital (invented)
+Attendees: head of outpatient services (Dr. Mensah), operations analyst (Julia), finance controller (Hans), IT reporting lead (Mei)
+
+- monthly Excel reports today, built by hand by Julia, take about 3 days
+- Dr. Mensah wants waiting times per clinic and per month
+- show number of appointments, no-shows and cancellations per clinic
+- Hans: needs revenue per clinic next to activity
+- Dr. Mensah: clinic managers should only see their own clinic
+- data should refresh daily, Mei says the data warehouse loads overnight
+- filter by date range and by doctor
+- Julia: definition of "waiting time" differs between clinics
+- export to PDF for the monthly board meeting
+- Mei: Power BI is the company standard
+- targets for waiting times exist for some clinics, not all
+- mobile access was mentioned, no decision

@@ -1,0 +1,230 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 6500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.207417551,
+    "prompt_tokens": 2158,
+    "prompt_time": 0.116241662,
+    "completion_tokens": 5150,
+    "completion_time": 10.765806647,
+    "total_tokens": 7308,
+    "total_time": 10.882048309,
+    "completion_tokens_details": {
+      "reasoning_tokens": 3677
+    }
+  },
+  "recorded_utc": "2026-11-30T11:02:31+00:00",
+  "set": "06_migration",
+  "kind": "writer",
+  "content": {
+    "stories": [
+      {
+        "id": "S1",
+        "role": "biomedical engineering lead",
+        "goal": "to migrate maintenance history for the last 5 years",
+        "benefit": "engineers have access to recent maintenance records",
+        "source_sentences": [
+          6
+        ]
+      },
+      {
+        "id": "S2",
+        "role": "finance asset accountant",
+        "goal": "to migrate purchase value and depreciation data for each asset",
+        "benefit": "finance can perform accounting and reporting",
+        "source_sentences": [
+          7
+        ]
+      },
+      {
+        "id": "S3",
+        "role": "data analyst",
+        "goal": "to clean asset data before migration",
+        "benefit": "the migrated data is accurate",
+        "source_sentences": [
+          9
+        ]
+      },
+      {
+        "id": "S4",
+        "role": "finance asset accountant",
+        "goal": "to generate a reconciliation report comparing migrated assets to old records",
+        "benefit": "Lukas can verify migration accuracy",
+        "source_sentences": [
+          10
+        ]
+      },
+      {
+        "id": "S5",
+        "role": "engineer",
+        "goal": "to find assets using the old asset number",
+        "benefit": "engineers can locate assets quickly",
+        "source_sentences": [
+          11
+        ]
+      },
+      {
+        "id": "S6",
+        "role": "IT project manager",
+        "goal": "to perform a test migration in a test environment",
+        "benefit": "the migration process can be validated before go-live",
+        "source_sentences": [
+          13
+        ]
+      },
+      {
+        "id": "S7",
+        "role": "data analyst",
+        "goal": "to migrate the medical equipment register from the old Access database to the new maintenance system",
+        "benefit": "all asset information is available in the new system",
+        "source_sentences": [
+          4
+        ]
+      }
+    ],
+    "criteria": [
+      {
+        "id": "S1-AC1",
+        "story_id": "S1",
+        "given": "the old Access database contains maintenance history records",
+        "when": "the migration process runs",
+        "then": "maintenance history records for the last 5 years are transferred to the new maintenance system"
+      },
+      {
+        "id": "S2-AC1",
+        "story_id": "S2",
+        "given": "the old asset records include purchase value and depreciation fields",
+        "when": "the migration process runs",
+        "then": "purchase value and depreciation data are present in the new system for each asset"
+      },
+      {
+        "id": "S3-AC1",
+        "story_id": "S3",
+        "given": "raw asset data contains duplicates and missing serial numbers",
+        "when": "the data cleaning process is executed",
+        "then": "the data is prepared for migration according to the agreed cleaning rules"
+      },
+      {
+        "id": "S4-AC1",
+        "story_id": "S4",
+        "given": "migrated assets exist in the new system",
+        "when": "the reconciliation report is generated",
+        "then": "the report lists each migrated asset with a status indicating whether it matches the old record"
+      },
+      {
+        "id": "S4-AC2",
+        "story_id": "S4",
+        "given": "any asset where data does not match the old record",
+        "when": "the reconciliation report is reviewed",
+        "then": "the mismatched assets are flagged"
+      },
+      {
+        "id": "S5-AC1",
+        "story_id": "S5",
+        "given": "an engineer provides an old asset number",
+        "when": "they search for the asset in the new system",
+        "then": "the corresponding asset details are displayed"
+      },
+      {
+        "id": "S6-AC1",
+        "story_id": "S6",
+        "given": "a test environment is configured",
+        "when": "the migration is executed in that environment",
+        "then": "the migration completes without errors"
+      },
+      {
+        "id": "S7-AC1",
+        "story_id": "S7",
+        "given": "the old Access database contains the medical equipment register",
+        "when": "the migration is performed",
+        "then": "all asset records are transferred to the new maintenance system"
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "N1",
+        "category": "availability",
+        "statement": "Cutover must be performed over a weekend, after which the old system is read-only.",
+        "measure": "",
+        "source_sentences": [
+          8
+        ]
+      },
+      {
+        "id": "N2",
+        "category": "volume",
+        "statement": "The migration must handle approximately 12,000 assets.",
+        "measure": "12,000 assets",
+        "source_sentences": [
+          5
+        ]
+      }
+    ],
+    "out_of_scope": [],
+    "open_questions": [
+      {
+        "id": "Q1",
+        "question": "What should happen to maintenance history records that are exactly 5 years old during migration?",
+        "related_story_ids": [
+          "S1"
+        ],
+        "topic": "maintenance history boundary"
+      },
+      {
+        "id": "Q2",
+        "question": "What are the specific data cleaning rules for handling duplicates and missing serial numbers?",
+        "related_story_ids": [
+          "S3"
+        ],
+        "topic": "data cleaning rules"
+      },
+      {
+        "id": "Q3",
+        "question": "Should decommissioned assets be migrated or archived?",
+        "related_story_ids": [
+          "S7"
+        ],
+        "topic": "decommissioned assets handling"
+      },
+      {
+        "id": "Q4",
+        "question": "What are the exact dates for the weekend cutover?",
+        "related_story_ids": [
+          "S6",
+          "S7"
+        ],
+        "topic": "cutover schedule"
+      },
+      {
+        "id": "Q5",
+        "question": "What is the planned go-live date for the new maintenance system?",
+        "related_story_ids": [
+          "S7"
+        ],
+        "topic": "go-live date"
+      },
+      {
+        "id": "Q6",
+        "question": "How is a 'match' defined in the reconciliation report (which fields must be identical)?",
+        "related_story_ids": [
+          "S4"
+        ],
+        "topic": "reconciliation match definition"
+      },
+      {
+        "id": "Q7",
+        "question": "What is the expected system response when an engineer searches with an old asset number that does not exist?",
+        "related_story_ids": [
+          "S5"
+        ],
+        "topic": "search not-found behavior"
+      }
+    ]
+  }
+}

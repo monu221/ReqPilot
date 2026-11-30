@@ -1,0 +1,15 @@
+Workshop: asset register migration, 9 Dec
+Organisation: Northfield Clinic (invented)
+Attendees: biomedical engineering lead (Ravi), IT project manager (Grace), data analyst (Omar), finance asset accountant (Lukas)
+
+- medical equipment register is in an old Access database, to move to the new maintenance system
+- about 12,000 assets, Omar found duplicates and missing serial numbers
+- Ravi: maintenance history must move too, at least the last 5 years
+- Lukas: purchase value and depreciation data needed for finance
+- Grace: cutover over a weekend, old system read-only afterwards
+- Omar: clean data before migration, rules not yet agreed
+- every migrated asset must be checked against the old record, Lukas wants a reconciliation report
+- Ravi: engineers must be able to find assets by old asset number
+- decommissioned assets: migrate or archive, not decided
+- Grace: test migration first in a test environment
+- go-live date depends on the maintenance system vendor

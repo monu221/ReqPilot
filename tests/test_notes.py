@@ -81,7 +81,14 @@ def test_numbered_format():
 
 def test_bundled_notes_split_as_expected():
     counts = {p.stem: len(split_notes(p.read_text(encoding="utf-8"))) for p in NOTES.glob("*.txt")}
-    assert counts == {"01_maintenance": 12, "02_procurement": 17, "03_lab_results": 15}
+    assert counts == {
+        "01_maintenance": 12,
+        "02_procurement": 17,
+        "03_lab_results": 15,
+        "04_access": 15,
+        "05_dashboard": 15,
+        "06_migration": 14,
+    }
 
 
 def test_procurement_thresholds_keep_their_parent():

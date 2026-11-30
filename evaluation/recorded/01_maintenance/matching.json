@@ -1,0 +1,102 @@
+{
+  "fake": false,
+  "source": "live",
+  "label": "Recorded model output",
+  "model": "openai/gpt-oss-120b",
+  "settings": {
+    "max_tokens": 4500,
+    "reasoning_effort": "medium"
+  },
+  "usage": {
+    "queue_time": 0.218432997,
+    "prompt_tokens": 2874,
+    "prompt_time": 0.157628861,
+    "completion_tokens": 1811,
+    "completion_time": 3.789988353,
+    "total_tokens": 4685,
+    "total_time": 3.947617214,
+    "completion_tokens_details": {
+      "reasoning_tokens": 1327
+    }
+  },
+  "recorded_utc": "2026-11-30T10:22:08+00:00",
+  "set": "01_maintenance",
+  "kind": "matching",
+  "content": {
+    "stories": [
+      {
+        "gold_id": "G-S1",
+        "generated_id": "S1",
+        "reason": "Both describe a nurse reporting broken equipment from the ward PC with optional photo, preventing lost requests."
+      },
+      {
+        "gold_id": "G-S2",
+        "generated_id": "S2",
+        "reason": "Both specify that life‑support equipment requests receive the highest priority for engineers."
+      },
+      {
+        "gold_id": "G-S3",
+        "generated_id": "S3",
+        "reason": "Both require routing a request to the correct engineering team (imaging, lab, general)."
+      },
+      {
+        "gold_id": "G-S4",
+        "generated_id": "S4",
+        "reason": "Both provide a view of open requests per team with the age of each request; role wording differs but goal is identical."
+      },
+      {
+        "gold_id": "G-S5",
+        "generated_id": "S6",
+        "reason": "Both state that the nurse who reported the equipment should be notified when it is marked fixed."
+      },
+      {
+        "gold_id": "G-S6",
+        "generated_id": "S5",
+        "reason": "Both demand sign‑in using the hospital login without a separate password."
+      }
+    ],
+    "non_functional": [],
+    "open_questions": [
+      {
+        "gold_id": "G-Q1",
+        "generated_ids": [],
+        "reason": "No generated question asks who determines the priority (nurse vs engineering)."
+      },
+      {
+        "gold_id": "G-Q2",
+        "generated_ids": [],
+        "reason": "No generated question covers how life‑support equipment is identified."
+      },
+      {
+        "gold_id": "G-Q3",
+        "generated_ids": [],
+        "reason": "No generated question addresses the mechanism of routing requests to teams."
+      },
+      {
+        "gold_id": "G-Q4",
+        "generated_ids": [],
+        "reason": "No generated question defines what \"fixed\" means."
+      },
+      {
+        "gold_id": "G-Q5",
+        "generated_ids": [
+          "Q5"
+        ],
+        "reason": "Generated question Q5 asks which channel(s) should be used to notify the nurse when equipment is fixed."
+      },
+      {
+        "gold_id": "G-Q6",
+        "generated_ids": [
+          "Q4"
+        ],
+        "reason": "Generated question Q4 asks about the exact format of the monthly management report."
+      },
+      {
+        "gold_id": "G-Q7",
+        "generated_ids": [],
+        "reason": "Generated question Q1 asks for the numeric downtime target, not who decides it or its v1 status."
+      }
+    ],
+    "out_of_scope": []
+  }
+}

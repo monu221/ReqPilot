@@ -1,0 +1,42 @@
+{
+  "checked_by": "Claude (the AI coding assistant that built ReqPilot), reading every matcher decision against the notes and the gold file. Not yet checked by the project owner.",
+  "scope": "Every matcher decision in all six sets: story pairs, non-functional pairs, open-question coverage, and both out-of-scope decisions.",
+  "overrides": [
+    {
+      "set": "01_maintenance",
+      "kind": "question",
+      "gold_id": "Q7",
+      "matcher": [],
+      "corrected": [
+        "Q1"
+      ],
+      "reason": "Q1 asks for the downtime target the notes leave undecided: the same gap, only narrower than the gold question (who decides it, is it in v1). The matcher accepted the same kind of narrower question elsewhere (set 03, Q1 on near real time)."
+    },
+    {
+      "set": "03_lab_results",
+      "kind": "story",
+      "gold_id": "S1",
+      "matcher": "",
+      "corrected": "S1",
+      "reason": "Generated S1 sends validated results to NHX as FHIR resources, which is the need in gold S1 (its first criterion says the same). Only the role differs (lab manager instead of treating clinician). The matcher accepted role differences in other sets (01 S4, 02 S6, 02 S7); a wrong role is a quality fault, counted by the reviewer, not a missed requirement."
+    },
+    {
+      "set": "04_access",
+      "kind": "question",
+      "gold_id": "Q5",
+      "matcher": [
+        "R1"
+      ],
+      "corrected": [],
+      "reason": "Gold asks when exactly access is removed (end of the last working day or a set time). R1 asks which process and system will remove it. That is a different gap."
+    },
+    {
+      "set": "05_dashboard",
+      "kind": "story",
+      "gold_id": "S2",
+      "matcher": "",
+      "corrected": "S2",
+      "reason": "Generated S2 shows appointments, no-shows and cancellations per clinic: the same need as gold S2. The matcher rejected it only for the role (clinic manager instead of head of outpatient services), while it accepted a role difference for gold S5 in the same set. Same rule as 03 S1."
+    }
+  ]
+}
