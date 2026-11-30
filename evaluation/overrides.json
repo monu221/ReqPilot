@@ -1,5 +1,5 @@
 {
-  "checked_by": "Claude (the AI coding assistant that built ReqPilot), reading every matcher decision against the notes and the gold file. Not yet checked by the project owner.",
+  "checked_by": "Claude (the AI coding assistant that built ReqPilot) read every matcher decision against the notes and the gold file and proposed these overrides. The project owner reviewed all four overrides on 2026-11-30 and agreed with them.",
   "scope": "Every matcher decision in all six sets: story pairs, non-functional pairs, open-question coverage, and both out-of-scope decisions.",
   "overrides": [
     {
