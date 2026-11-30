@@ -243,3 +243,21 @@ def test_request_too_large_for_tpm_names_max_tokens():
 
 def test_max_tokens_leaves_room_for_a_prompt_within_free_tier_tpm():
     assert get_config().llm.groq.max_tokens <= 8000 - 1500
+
+
+def test_reviewer_has_its_own_lower_max_tokens():
+    from reqpilot import reviewer
+    from reqpilot.examples import load_fake_set
+    from reqpilot.notes import split_notes
+    from tests.fakes import demo
+
+    cfg = get_config().llm.groq
+    assert cfg.reviewer_max_tokens < cfg.max_tokens
+    c, transport = client(demo("01_maintenance", "reviewer"))
+    sentences = split_notes(load_fake_set("01_maintenance").notes)
+    from reqpilot import writer
+
+    wc, _ = client(demo("01_maintenance", "writer"))
+    req = writer.write(sentences, wc)
+    reviewer.review(sentences, req, c)
+    assert transport.requests[0]["max_completion_tokens"] == cfg.reviewer_max_tokens

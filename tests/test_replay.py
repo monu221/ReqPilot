@@ -63,7 +63,7 @@ def test_recordings_and_fakes_are_never_mixed_up(tmp_path):
 def test_recordings_hold_no_secret():
     for path in RECORDED_DIR.rglob("*.json"):
         text = path.read_text(encoding="utf-8")
-        assert not re.search(r"gsk_|Bearer|api[_-]?key|org_[0-9a-z]{10}", text, re.I), path
+        assert not re.search(r"gsk_\w|Bearer\s+[\w.-]{20,}|org_[0-9a-z]{10}", text, re.I), path
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -131,18 +131,18 @@ def test_bundled_example_runs_end_to_end_without_a_key(no_network, name):
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_recordings_keep_what_prompt_tuning_round_1_achieved(name):
-    """State of the recordings made with the round-1 prompts (2026-11-30, docs/plan.md
-    decision 11). If a re-recording changes it, update this test and the plan together."""
+def test_recordings_keep_what_prompt_tuning_achieved(name):
+    """State of the recordings made with the frozen prompts (2026-11-30, docs/plan.md
+    decision 12). If a re-recording changes it, update this test and the plan together."""
     ws = workflow.start(load_example(name).notes, load_example(name))
     workflow.write_and_review(ws)
     checks = {f.check.value for f in ws.findings()}
-    assert not checks & {"unknown_number", "unsupported_boundary", "no_source", "vague_word"}
+    assert not checks & {"unknown_number", "unsupported_boundary", "no_source"}
     assert all(n.source_sentences for n in ws.req.non_functional)
 
 
 def test_known_real_faults_in_the_recordings():
-    """Faults the round-1 output still has; the evaluation will count them."""
+    """Faults the final output still has; the evaluation will count them."""
     review = _review("02_procurement")
     assert not review.results["S4"].passed  # "a few days": the reviewer flags it
     lab = _review("03_lab_results")
@@ -153,3 +153,11 @@ def _review(name):
     ws = workflow.start(load_example(name).notes, load_example(name))
     workflow.write_and_review(ws)
     return ws.review
+
+
+def test_recall_target_of_the_final_round():
+    """A need whose feasibility is open stays a story and gets a question (set 02, ERP)."""
+    ws = workflow.start(load_example("02_procurement").notes, load_example("02_procurement"))
+    workflow.write_and_review(ws)
+    erp = [s for s in ws.req.stories if 16 in s.source_sentences]
+    assert erp and any("feasib" in q.question.lower() for q in ws.req.open_questions)

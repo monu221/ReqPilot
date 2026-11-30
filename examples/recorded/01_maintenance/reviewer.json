@@ -4,22 +4,22 @@
   "label": "Recorded model output",
   "model": "openai/gpt-oss-120b",
   "settings": {
-    "max_tokens": 6500,
+    "max_tokens": 4500,
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.217478169,
-    "prompt_tokens": 2789,
-    "prompt_time": 0.116032294,
+    "queue_time": 0.287598209,
+    "prompt_tokens": 2506,
+    "prompt_time": 0.225395295,
     "completion_tokens": 3368,
-    "completion_time": 7.02788057,
-    "total_tokens": 6157,
-    "total_time": 7.143912864,
+    "completion_time": 7.067463447,
+    "total_tokens": 5874,
+    "total_time": 7.292858742,
     "completion_tokens_details": {
-      "reasoning_tokens": 2447
+      "reasoning_tokens": 2450
     }
   },
-  "recorded_utc": "2026-11-30T09:24:53+00:00",
+  "recorded_utc": "2026-11-30T10:00:27+00:00",
   "set": "01_maintenance",
   "kind": "reviewer",
   "content": {
@@ -124,8 +124,8 @@
           "reason": ""
         },
         "single_goal": {
-          "passed": true,
-          "reason": ""
+          "passed": false,
+          "reason": "story contains two goals: view open requests per team and view how long they have been open"
         },
         "testable_criteria": {
           "passed": true,
@@ -247,57 +247,51 @@
         "id": "N1",
         "measurable": false,
         "has_source": false,
-        "reason": "measure missing and source does not specify a numeric target"
+        "reason": "no numeric value or unit; source sentence does not define the downtime target"
       }
     ],
     "open_questions": [
       {
-        "question": "How long should maintenance request data be retained in the system?",
-        "related_story_ids": [
-          "S1",
-          "S2",
-          "S3",
-          "S4",
-          "S5",
-          "S6",
-          "S7"
-        ],
-        "topic": "Data retention"
-      },
-      {
-        "question": "What is the maximum acceptable response time for submitting a maintenance request from the ward PC?",
+        "question": "What are the acceptable file formats and maximum size for photos attached to maintenance requests?",
         "related_story_ids": [
           "S1"
         ],
-        "topic": "Performance"
+        "topic": "attachment"
       },
       {
-        "question": "What is the process for handling duplicate maintenance requests submitted by the same nurse?",
+        "question": "How will engineers be notified of newly routed maintenance requests (e.g., email, in‑app alert)?",
         "related_story_ids": [
-          "S1"
+          "S3"
         ],
-        "topic": "Duplicate handling"
+        "topic": "routing_notification"
       },
       {
-        "question": "What are the defined user roles and permissions for nurses, engineers, and the head of biomedical engineering within the system?",
+        "question": "What is the data retention period for maintenance request records?",
         "related_story_ids": [
-          "S1",
-          "S2",
-          "S3",
-          "S4",
-          "S5",
-          "S6",
-          "S7"
-        ],
-        "topic": "Roles and permissions"
-      },
-      {
-        "question": "What is the escalation procedure if a high‑priority (life‑support) request remains open beyond a certain time frame?",
-        "related_story_ids": [
-          "S2",
           "S4"
         ],
-        "topic": "Escalation"
+        "topic": "data_retention"
+      },
+      {
+        "question": "What are the service level expectations for response and resolution times for different priority levels?",
+        "related_story_ids": [
+          "S2"
+        ],
+        "topic": "sla"
+      },
+      {
+        "question": "What visual layout or data elements are required on the open requests dashboard for engineers?",
+        "related_story_ids": [
+          "S4"
+        ],
+        "topic": "dashboard_design"
+      },
+      {
+        "question": "Are there audit logging requirements for changes to request status and priority assignments?",
+        "related_story_ids": [
+          "S2"
+        ],
+        "topic": "audit_logging"
       }
     ]
   }

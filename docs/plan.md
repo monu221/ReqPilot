@@ -17,6 +17,7 @@ Scope: [product-brief.md](product-brief.md). Method: [method.md](method.md). Dat
 | `llm.provider` | `groq` | brief |
 | `llm.groq.model` | `openai/gpt-oss-120b` (structured outputs) | same as JunctionLab |
 | `llm.groq.max_tokens` | 6500 (includes reasoning) | live check, 2026-11-30 (decision 9) |
+| `llm.groq.reviewer_max_tokens` | 4500 | owner, 2026-11-30 (decision 12) |
 | `llm.calls_per_session` | 20 | owner, 2026-11-25 |
 | `llm.calls_per_day` | 100 (UTC date, counter in `var/llm_calls.json`) | owner, 2026-11-25 |
 | `checks.vague_words` | list from method §3 (`user-friendly`, `etc.`, `as appropriate`, …) | method §3 |
@@ -96,6 +97,10 @@ Recorded 2026-11-25.
    - Round 2 tried a coverage rule ("every sentence is used"), "every need becomes a story" and first-person goals. It made things worse: header lines became out-of-scope items, set 01 open questions fell from 9 to 2, and set 02 wrote "inclusive" again. The set 02 reviewer also hit the 8,000 tokens-per-minute limit (413), so the round stopped after 5 of 9 calls. The round-1 prompts and recordings are kept; round 2 is not shipped.
    - Calls: 14 of the 18 allowed (9 + 5); 27 on 2026-11-30 in total.
    - Still open: set 02 lost the ERP-export and audit-trail stories (rule 9 probably over-applies); set 03 writes "critical results by phone" as a story instead of out of scope; the reviewer fails "requester" and "approver" as roles although the notes use them; the reviewer stage is close to the per-minute token limit (a lower `max_tokens` for the reviewer, which used at most about 3,700, would leave room).
+12. Prompt tuning, final round, and **prompts frozen** (2026-11-30). One more round on sets 01-03 (9 calls; 36 on 2026-11-30 in total). Changes: a need whose feasibility is uncertain stays a story and gets an open question; a statement that a current process stays unchanged is out of scope, never a story; the role is who uses the feature, not who asked for it; the reviewer accepts a role word the notes use and checks stories against "unchanged process" sentences even without out-of-scope items; the reviewer has its own `reviewer_max_tokens: 4500`. The rules on invented facts are unchanged from round 1.
+   - Kept, because it is not worse than round 1 on invented facts and is better on recall: all 19 gold stories found (round 1: 17), the set 02 ERP-export and audit-trail stories are back, and the ERP question asks about feasibility.
+   - Not reached: set 03 still writes "critical results by phone" as a story instead of out of scope, and the reviewer does not catch it. Some roles are still wrong ("IT", "auditor", "a management"). The set 02 reviewer used 4,490 of its 4,500 tokens: it finished, but a longer review would be cut off. The limit needs a decision before M9 (the per-minute limit leaves room for about 5,000).
+   - **The writer, reviewer and test-case prompts are frozen** from this commit. They must not change before the M9 evaluation. Sets 04-06 are the held-out test set and were never used for tuning or recording. `scripts/record_examples.py` records only sets 01-03 unless a set is named.
 
 ## Still needs live calls
 
@@ -104,6 +109,6 @@ Run these once the Groq quota is free:
 1. ~~Check that the schemas work with Groq strict mode.~~ Done 2026-11-30 (decision 9).
 2. ~~Record real output for the three sets.~~ Done 2026-11-30, in `examples/recorded/`.
 3. ~~M8.~~ Done 2026-11-30 (decision 10).
-4. **Prompt tuning.** Round 1 done 2026-11-30 (decision 11). Further rounds need a go-ahead; each costs 9 calls for sets 01-03. Never tune on sets 04-06.
+4. ~~Prompt tuning.~~ Done 2026-11-30 (decisions 11 and 12). The prompts are frozen.
 5. **M9 evaluation.** About 4 calls per set (writer, reviewer, test cases, matching), so roughly 24 calls for 6 sets.
 

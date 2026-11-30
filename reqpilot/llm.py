@@ -223,11 +223,16 @@ def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
 
 
 def chat_request(
-    name: str, system: str, user: str, schema: type[BaseModel], cfg: Config
+    name: str,
+    system: str,
+    user: str,
+    schema: type[BaseModel],
+    cfg: Config,
+    max_tokens: int | None = None,
 ) -> dict[str, Any]:
     return {
         "model": cfg.llm.groq.model,
-        "max_completion_tokens": cfg.llm.groq.max_tokens,
+        "max_completion_tokens": max_tokens or cfg.llm.groq.max_tokens,
         "temperature": 0,
         "reasoning_effort": cfg.llm.groq.reasoning_effort,
         "include_reasoning": False,
@@ -364,10 +369,11 @@ def complete[T: BaseModel](
     user: str,
     schema: type[T],
     cfg: Config | None = None,
+    max_tokens: int | None = None,
 ) -> T:
     """One structured-output call. No limits are checked here; see `CallLimiter`."""
     cfg = cfg or get_config()
-    response = client.post_chat(chat_request(name, system, user, schema, cfg))
+    response = client.post_chat(chat_request(name, system, user, schema, cfg, max_tokens))
     if response.status_code != 200:
         raise _groq_error(response)
     try:

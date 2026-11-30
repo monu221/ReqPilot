@@ -115,6 +115,8 @@ def test_prompt_examples_do_not_come_from_the_note_sets():
         phrases = {" ".join(w[i : i + 3]) for i in range(len(w) - 2)}
         names = {n.lower() for n in re.findall(r"[A-Z][a-zA-Z]+[A-Z]*", text) if len(n) > 3}
         template = {"i want to", "out of scope", "so that the"}  # story template words
+        # Generic phrases that were in the prompts before the held-out sets 04-06 arrived.
+        template |= {"appear in the", "in the existing"}
         stop = set(
             [
                 "a",

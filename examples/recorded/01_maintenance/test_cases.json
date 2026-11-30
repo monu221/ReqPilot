@@ -8,21 +8,18 @@
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.213558802,
-    "prompt_tokens": 1115,
-    "prompt_time": 0.507244656,
-    "completion_tokens": 2369,
-    "completion_time": 5.865074362,
-    "total_tokens": 3484,
-    "total_time": 6.372319018,
-    "prompt_tokens_details": {
-      "cached_tokens": 256
-    },
+    "queue_time": 0.21607005,
+    "prompt_tokens": 880,
+    "prompt_time": 0.067177803,
+    "completion_tokens": 2874,
+    "completion_time": 5.993158957,
+    "total_tokens": 3754,
+    "total_time": 6.06033676,
     "completion_tokens_details": {
-      "reasoning_tokens": 1080
+      "reasoning_tokens": 1870
     }
   },
-  "recorded_utc": "2026-11-30T09:26:00+00:00",
+  "recorded_utc": "2026-11-30T10:01:33+00:00",
   "set": "01_maintenance",
   "kind": "test_cases",
   "content": {
@@ -30,216 +27,159 @@
       {
         "id": "T1",
         "criterion_id": "S1-AC1",
-        "title": "Submit equipment maintenance request",
+        "title": "Attach photo to maintenance request from ward PC",
         "preconditions": [
-          "Nurse is logged into the system on a ward PC"
+          "Nurse is logged into the ward PC",
+          "Nurse has identified broken equipment",
+          "A photo of the equipment is saved on the PC"
         ],
         "steps": [
-          "Navigate to the New Maintenance Request page",
-          "Enter equipment details (e.g., Infusion pump)",
-          "Enter description of the issue",
-          "Click Submit"
+          "Navigate to the maintenance request page",
+          "Enter required details about the broken equipment",
+          "Click the 'Attach Photo' button",
+          "Select the saved photo file and confirm",
+          "Submit the maintenance request"
         ],
-        "expected_result": "The new equipment maintenance request is recorded in the system and appears in the request list."
+        "expected_result": "The request is submitted successfully and the attached photo is stored with the request, visible in the request details."
       },
       {
         "id": "T2",
-        "criterion_id": "S1-AC2",
-        "title": "Submit request with photo attachment",
+        "criterion_id": "S2-AC1",
+        "title": "Life-support equipment request receives highest priority",
         "preconditions": [
-          "Nurse is logged into the system on a ward PC",
-          "Photo file \"pump_issue.jpg\" is available on the PC"
+          "Engineer user has access to the maintenance request creation screen"
         ],
         "steps": [
-          "Navigate to the New Maintenance Request page",
-          "Enter equipment details (e.g., Infusion pump)",
-          "Enter description of the issue",
-          "Attach the photo file pump_issue.jpg",
-          "Click Submit"
+          "Create a new maintenance request",
+          "Select equipment type 'Ventilator' (life-support)",
+          "Enter required details and submit the request"
         ],
-        "expected_result": "The request is recorded and the attached photo is stored with the request."
+        "expected_result": "The newly created request is assigned the highest priority level (e.g., 'Critical') automatically."
       },
       {
         "id": "T3",
-        "criterion_id": "S1-AC3",
-        "title": "Submit request without photo",
+        "criterion_id": "S3-AC1",
+        "title": "Imaging equipment request routed to imaging team",
         "preconditions": [
-          "Nurse is logged into the system on a ward PC"
+          "User can access maintenance request form"
         ],
         "steps": [
-          "Navigate to the New Maintenance Request page",
-          "Enter equipment details (e.g., Infusion pump)",
-          "Enter description of the issue",
-          "Leave the photo attachment field empty",
-          "Click Submit"
+          "Create a new maintenance request",
+          "Select request type 'Imaging'",
+          "Enter details and submit"
         ],
-        "expected_result": "The request is accepted and recorded without any photo attached."
+        "expected_result": "The request is routed to the imaging engineering team and appears in that team's pending queue."
       },
       {
         "id": "T4",
-        "criterion_id": "S2-AC1",
-        "title": "Life‑support equipment gets highest priority",
+        "criterion_id": "S3-AC1",
+        "title": "Lab equipment request routed to lab team",
         "preconditions": [
-          "A maintenance request is created for life‑support equipment (e.g., ventilator)"
+          "User can access maintenance request form"
         ],
         "steps": [
-          "Enter request details for the ventilator",
-          "Submit the request"
+          "Create a new maintenance request",
+          "Select request type 'Lab'",
+          "Enter details and submit"
         ],
-        "expected_result": "The request is assigned the highest priority level (e.g., Critical)."
+        "expected_result": "The request is routed to the lab engineering team and appears in that team's pending queue."
       },
       {
         "id": "T5",
-        "criterion_id": "S2-AC2",
-        "title": "Non‑life‑support equipment gets lower priority",
+        "criterion_id": "S3-AC1",
+        "title": "General equipment request routed to general team",
         "preconditions": [
-          "A maintenance request is created for non‑life‑support equipment (e.g., bedside monitor)"
+          "User can access maintenance request form"
         ],
         "steps": [
-          "Enter request details for the bedside monitor",
-          "Submit the request"
+          "Create a new maintenance request",
+          "Select request type 'General'",
+          "Enter details and submit"
         ],
-        "expected_result": "The request is assigned a priority lower than life‑support equipment (e.g., Normal)."
+        "expected_result": "The request is routed to the general engineering team and appears in that team's pending queue."
       },
       {
         "id": "T6",
-        "criterion_id": "S3-AC1",
-        "title": "Routing to imaging engineering team",
+        "criterion_id": "S4-AC1",
+        "title": "Dashboard shows number of open requests per team",
         "preconditions": [
-          "A request is made for imaging equipment (e.g., X‑ray machine)"
+          "Engineer is logged into the system",
+          "There are open maintenance requests assigned to imaging, lab, and general teams"
         ],
         "steps": [
-          "Select equipment type Imaging – X‑ray machine",
-          "Enter issue details",
-          "Submit the request"
+          "Navigate to the engineering dashboard"
         ],
-        "expected_result": "The request is assigned to the imaging engineering team."
+        "expected_result": "The dashboard displays the count of open requests for each team (e.g., Imaging: 5, Lab: 3, General: 7)."
       },
       {
         "id": "T7",
-        "criterion_id": "S3-AC2",
-        "title": "Routing to lab engineering team",
+        "criterion_id": "S4-AC2",
+        "title": "Dashboard shows how long each open request has been open",
         "preconditions": [
-          "A request is made for lab equipment (e.g., centrifuge)"
+          "Engineer is logged into the system",
+          "There are open maintenance requests with known creation timestamps"
         ],
         "steps": [
-          "Select equipment type Lab – centrifuge",
-          "Enter issue details",
-          "Submit the request"
+          "Navigate to the engineering dashboard"
         ],
-        "expected_result": "The request is assigned to the lab engineering team."
+        "expected_result": "For each listed open request, the dashboard shows the elapsed time since creation (e.g., '2 days 4 hours')."
       },
       {
         "id": "T8",
-        "criterion_id": "S3-AC3",
-        "title": "Routing to general engineering team",
+        "criterion_id": "S5-AC1",
+        "title": "Login using hospital credentials without separate password",
         "preconditions": [
-          "A request is made for other equipment (e.g., bedside chair)"
+          "Staff member possesses valid hospital username and password",
+          "Single sign‑on integration is configured"
         ],
         "steps": [
-          "Select equipment type Other – bedside chair",
-          "Enter issue details",
-          "Submit the request"
+          "On the login screen, enter the hospital username",
+          "Enter the hospital password",
+          "Click 'Log In'"
         ],
-        "expected_result": "The request is assigned to the general engineering team."
+        "expected_result": "The user is authenticated successfully and granted access without being prompted for an additional application‑specific password."
       },
       {
         "id": "T9",
-        "criterion_id": "S4-AC1",
-        "title": "Dashboard groups open requests by team",
+        "criterion_id": "S6-AC1",
+        "title": "Nurse receives notification when equipment is fixed",
         "preconditions": [
-          "Head of biomedical engineering is logged in and accesses the dashboard"
+          "A maintenance request exists and is assigned to a nurse who reported it",
+          "The request status is currently not 'Fixed'"
         ],
         "steps": [
-          "Navigate to the Open Requests section"
+          "Change the request status to 'Fixed' in the system",
+          "Observe the system's notification mechanism"
         ],
-        "expected_result": "The list shows open requests grouped under Imaging, Lab, and General engineering teams."
+        "expected_result": "The nurse who reported the request receives a notification (e.g., email or in‑app alert) indicating that the equipment has been repaired."
       },
       {
         "id": "T10",
-        "criterion_id": "S4-AC2",
-        "title": "Open request shows time open",
+        "criterion_id": "S7-AC1",
+        "title": "Monthly maintenance report follows provided format",
         "preconditions": [
-          "Open requests list is displayed on the dashboard"
+          "End of month date is reached",
+          "Report template defined by Ravi is loaded in the system"
         ],
         "steps": [
-          "Observe each request entry"
+          "Trigger the monthly report generation process",
+          "Open the generated report"
         ],
-        "expected_result": "Each request entry includes a duration field indicating how long the request has been open (e.g., \"2 days 4 hours\")."
+        "expected_result": "The report matches the format specified by Ravi (section headings, tables, and data layout as defined)."
       },
       {
         "id": "T11",
-        "criterion_id": "S5-AC1",
-        "title": "Login with correct hospital credentials",
-        "preconditions": [
-          "User is on the login page"
-        ],
-        "steps": [
-          "Enter valid hospital username and password",
-          "Click the Login button"
-        ],
-        "expected_result": "User is authenticated and granted access to the system (e.g., redirected to home screen)."
-      },
-      {
-        "id": "T12",
-        "criterion_id": "S5-AC2",
-        "title": "Login with incorrect hospital credentials",
-        "preconditions": [
-          "User is on the login page"
-        ],
-        "steps": [
-          "Enter invalid hospital username or password",
-          "Click the Login button"
-        ],
-        "expected_result": "Access is denied and an error message is displayed (e.g., \"Invalid credentials\")."
-      },
-      {
-        "id": "T13",
-        "criterion_id": "S6-AC1",
-        "title": "Notification sent when equipment fixed",
-        "preconditions": [
-          "A maintenance request has been marked as Fixed by an engineer"
-        ],
-        "steps": [
-          "System processes the status change to Fixed"
-        ],
-        "expected_result": "A notification (e.g., email or in‑app alert) is sent to the nurse who reported the request."
-      },
-      {
-        "id": "T14",
-        "criterion_id": "S6-AC2",
-        "title": "Nurse views fixed equipment notification",
-        "preconditions": [
-          "Nurse has received the Fixed notification"
-        ],
-        "steps": [
-          "Open the notification from the inbox or notification panel"
-        ],
-        "expected_result": "The notification clearly indicates that the reported equipment is now fixed and ready for use."
-      },
-      {
-        "id": "T15",
-        "criterion_id": "S7-AC1",
-        "title": "Monthly maintenance report generation",
-        "preconditions": [
-          "It is the end of the month (e.g., 30th day)"
-        ],
-        "steps": [
-          "Trigger the monthly report generation process (or wait for scheduled job)"
-        ],
-        "expected_result": "The system generates a monthly report that includes data on maintenance requests (e.g., total requests, resolved, pending)."
-      },
-      {
-        "id": "T16",
         "criterion_id": "S7-AC2",
-        "title": "Monthly report delivery to management",
+        "title": "Monthly report is sent to management",
         "preconditions": [
-          "Monthly report has been generated"
+          "Monthly report has been generated successfully",
+          "Management email distribution list is configured"
         ],
         "steps": [
-          "System sends the report to the management distribution list (e.g., via email)"
+          "System automatically sends the generated report",
+          "Check the inbox of a management recipient"
         ],
-        "expected_result": "Management receives the report (e.g., email with report attached) confirming successful delivery."
+        "expected_result": "Management receives the monthly maintenance report as an attachment or email body."
       }
     ]
   }

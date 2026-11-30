@@ -21,6 +21,7 @@ class _Frozen(BaseModel):
 class GroqLlm(_Frozen):
     model: str
     max_tokens: int = Field(gt=0)
+    reviewer_max_tokens: int = Field(gt=0)
     reasoning_effort: Literal["low", "medium", "high"]
 
 

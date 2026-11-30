@@ -4,22 +4,22 @@
   "label": "Recorded model output",
   "model": "openai/gpt-oss-120b",
   "settings": {
-    "max_tokens": 6500,
+    "max_tokens": 4500,
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.285282481,
-    "prompt_tokens": 2680,
-    "prompt_time": 0.144359285,
-    "completion_tokens": 3167,
-    "completion_time": 6.612800343,
-    "total_tokens": 5847,
-    "total_time": 6.757159628,
+    "queue_time": 0.057642045,
+    "prompt_tokens": 2798,
+    "prompt_time": 0.763279327,
+    "completion_tokens": 3081,
+    "completion_time": 6.4447832290000004,
+    "total_tokens": 5879,
+    "total_time": 7.208062556,
     "completion_tokens_details": {
-      "reasoning_tokens": 1861
+      "reasoning_tokens": 2187
     }
   },
-  "recorded_utc": "2026-11-30T09:31:35+00:00",
+  "recorded_utc": "2026-11-30T10:07:17+00:00",
   "set": "03_lab_results",
   "kind": "reviewer",
   "content": {
@@ -253,53 +253,47 @@
         "id": "N2",
         "measurable": false,
         "has_source": true,
-        "reason": ""
+        "reason": "no numeric value"
       }
     ],
     "open_questions": [
       {
-        "question": "What is the exact FHIR resource profile and required elements for lab results sent to NHX?",
+        "question": "How should authentication tokens be refreshed or renewed when they expire?",
+        "related_story_ids": [
+          "S5"
+        ],
+        "topic": "authentication"
+      },
+      {
+        "question": "What is the process for handling a patient revoking consent after a result has already been sent?",
+        "related_story_ids": [
+          "S4"
+        ],
+        "topic": "consent"
+      },
+      {
+        "question": "How will the system ensure idempotency so that a retry does not create duplicate records in NHX?",
+        "related_story_ids": [
+          "S6"
+        ],
+        "topic": "retry"
+      },
+      {
+        "question": "What audit logging requirements exist for sent, retried, and rejected messages?",
+        "related_story_ids": [
+          "S5",
+          "S6",
+          "S7"
+        ],
+        "topic": "audit"
+      },
+      {
+        "question": "Which FHIR profile or version must the lab result resources conform to for NHX acceptance?",
         "related_story_ids": [
           "S1",
           "S2"
         ],
-        "topic": "technical"
-      },
-      {
-        "question": "How are authentication tokens obtained, refreshed, and stored securely for communication with NHX?",
-        "related_story_ids": [
-          "S5"
-        ],
-        "topic": "security"
-      },
-      {
-        "question": "What is the process for de‑duplicating messages if a retry occurs after NHX becomes available?",
-        "related_story_ids": [
-          "S6"
-        ],
-        "topic": "operational"
-      },
-      {
-        "question": "What monitoring and alerting mechanisms are required for message rejections and retry failures?",
-        "related_story_ids": [
-          "S6",
-          "S7"
-        ],
-        "topic": "operations"
-      },
-      {
-        "question": "What time window defines the morning peak for result volume handling?",
-        "related_story_ids": [
-          "N1"
-        ],
-        "topic": "performance"
-      },
-      {
-        "question": "What is the fallback procedure if a phone call for a critical result cannot be completed?",
-        "related_story_ids": [
-          "S3"
-        ],
-        "topic": "clinical"
+        "topic": "FHIR compliance"
       }
     ]
   }

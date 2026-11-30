@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict
 
 from reqpilot import llm
 from reqpilot.checks import Check, Finding
-from reqpilot.config import Config
+from reqpilot.config import Config, get_config
 from reqpilot.models import OpenQuestion, Requirements, ReviewResult, Rule, RuleVerdict
 from reqpilot.notes import Sentence, numbered
 
@@ -29,11 +29,12 @@ numbered sentences, "[n] text", and the stories, criteria and other items writte
 
 For every story, judge each rule, pass or fail. A failure needs a one-line reason that names
 the words at fault; a pass has an empty reason.
-- specific_role: check the role against the notes. It passes when the notes name this
-  person or group (an attendee's role, or a group in the text; singular or plural does not
-  matter) and they are the one who uses the feature. It fails for "user", for a department
-  or team ("Facilities"), for a job title the notes never mention, and for the attendee who only
-  asked for a feature that others use.
+- specific_role: check the role against the notes. Accept it when the notes use that word
+  for a person or group anywhere: an attendee's role, or a word in the text itself (if a
+  sentence says "the tenant must ...", "tenant" is named; singular or plural does not
+  matter). It must also be the person who uses the feature. It fails for "user", for a
+  department or team ("Facilities"), for a job title the notes never mention, and for the
+  person who only asked for a feature that others use.
 - single_goal: the story has one goal ("... and also ..." joining two features fails).
 - testable_criteria: every acceptance criterion can be tested; "fast" without a number and
   unit fails.
@@ -46,8 +47,9 @@ the words at fault; a pass has an empty reason.
   durations not in the notes, also when written as words ("ten days"); priority levels,
   message or error texts, formats, channels and retention periods the notes do not give.
 - consistent_with_scope: the story does not cover anything listed as out of scope, and does
-  not contradict an out-of-scope item (for example by automating what the notes say stays
-  manual).
+  not contradict an out-of-scope item. Also check every story against the notes
+  themselves, even when there are no out-of-scope items: if a note sentence says a current
+  process stays unchanged ("still", "as today"), a story that builds that process fails.
 
 For every non-functional item, say whether it is measurable (has a number and unit), and
 whether it has_source: a cited note sentence that states this quality requirement. A generic
@@ -198,7 +200,11 @@ def review(
     client: llm.GroqClient,
     cfg: Config | None = None,
 ) -> Review:
-    """One reviewer call, separate from the writer's. Call limits are the caller's job."""
+    """One reviewer call, separate from the writer's. Call limits are the caller's job.
+
+    It has its own, lower max_tokens: its prompt holds the writer's whole answer, and the
+    free tier counts prompt and max_tokens against one per-minute limit."""
+    cfg = cfg or get_config()
     out = llm.complete(
         client,
         name=SCHEMA_NAME,
@@ -206,6 +212,7 @@ def review(
         user=user_message(sentences, req),
         schema=ReviewOutput,
         cfg=cfg,
+        max_tokens=cfg.llm.groq.reviewer_max_tokens,
     )
     return to_review(out, req)
 

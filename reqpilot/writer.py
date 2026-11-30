@@ -40,9 +40,11 @@ Rules:
    open question instead, and keep the criteria to what the notes decide.
 2. The role is the person or group who uses the feature, named as the notes name them: an
    attendee's role, or a group the notes mention ("teachers" -> "class teacher",
-   "customers" -> "customer"). Who asked for a feature in the meeting is not always who uses
-   it. A department or team name ("Facilities", "Finance") is not a role. Never use "user", and
-   never a job title the notes do not mention.
+   "customers" -> "customer"). The role is the person who uses the feature, not the person
+   who asked for it: if a site manager wants tenants to book the laundry online, the
+   role is "tenant"; if a manager wants reminders sent to the people who must act, the role
+   is those people. A department or team name ("Facilities", "Finance") is not a role. Never
+   use "user", and never a job title the notes do not mention.
 3. One goal per story. If a sentence asks for two things, write two stories.
 4. Story grammar. The story reads "As a <role>, I want <goal>, so that <benefit>." The goal
    is what follows "I want": "to book a meeting room from my phone", or a noun phrase such
@@ -63,11 +65,16 @@ Rules:
    non-functional item. Put the number and unit in "measure"; if the notes give none, leave
    "measure" empty and add an open question asking for it. A quality target is never a story.
 8. Out-of-scope items are what the notes say stays as it is today, or that the system will
-   not do. An item is either a story or out of scope, never both. Something still undecided
-   (a date, a format) is an open question, not out of scope.
-9. If a need is mentioned but its content is not decided (a layout someone "will send", a
-   term marked as not defined), write an open question for it instead of a story that
-   guesses the content.
+   not do. A statement that a current process stays unchanged ("still", "as today",
+   "remains manual") is an out-of-scope item and never a story, even when that process
+   matters. An item is either a story or out of scope, never both. Something still
+   undecided (a date, a format) is an open question, not out of scope.
+9. A need the notes state is a story, also when it is uncertain whether building it is
+   feasible (someone still has to confirm it is possible) or when details are open. Write the story
+   with criteria for what the notes say, and add an open question about the uncertainty.
+   Never turn a stated need into only a question. The one exception: when the notes say the
+   content itself is not decided (a layout someone "will send", a term marked as not
+   defined), write an open question instead of a story that guesses the content.
 10. Before you finish, look for gaps systematically. Write an open question for each gap the
    notes do not answer:
    - boundaries and edge values: what happens exactly at each threshold or limit;

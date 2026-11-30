@@ -8,21 +8,18 @@
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.05401566,
-    "prompt_tokens": 931,
-    "prompt_time": 0.035296767,
-    "completion_tokens": 1720,
-    "completion_time": 4.337362031,
-    "total_tokens": 2651,
-    "total_time": 4.372658798,
-    "prompt_tokens_details": {
-      "cached_tokens": 256
-    },
+    "queue_time": 0.051555655,
+    "prompt_tokens": 975,
+    "prompt_time": 0.0416851,
+    "completion_tokens": 1766,
+    "completion_time": 3.693925073,
+    "total_tokens": 2741,
+    "total_time": 3.735610173,
     "completion_tokens_details": {
-      "reasoning_tokens": 814
+      "reasoning_tokens": 472
     }
   },
-  "recorded_utc": "2026-11-30T09:32:40+00:00",
+  "recorded_utc": "2026-11-30T10:08:21+00:00",
   "set": "03_lab_results",
   "kind": "test_cases",
   "content": {
@@ -30,144 +27,172 @@
       {
         "id": "T1",
         "criterion_id": "S1-AC1",
-        "title": "Automatic sending of validated lab result",
+        "title": "Send validated lab result as FHIR to NHX",
         "preconditions": [
-          "A lab result has status \"validated\" in the HIS",
-          "System integration with NHX is enabled"
+          "Lab result with ID 123 is validated in the system."
         ],
         "steps": [
-          "Confirm the lab result status is \"validated\" in the HIS",
-          "Trigger the system processing (e.g., run the scheduled export job)",
-          "Observe the outbound communication to NHX"
+          "System processes lab result ID 123.",
+          "System creates a FHIR resource for result ID 123.",
+          "System sends the FHIR resource to the NHX endpoint."
         ],
-        "expected_result": "The validated lab result is sent automatically to NHX as a FHIR resource"
+        "expected_result": "NHX receives the FHIR resource representing lab result 123."
       },
       {
         "id": "T2",
         "criterion_id": "S2-AC1",
-        "title": "Corrected result replaces earlier version in NHX",
+        "title": "Do not duplicate earlier version when sending corrected result",
         "preconditions": [
-          "Original lab result has already been sent to NHX",
-          "A corrected lab result with the same identifier is entered in the HIS"
+          "Original lab result with ID 200 has been sent to NHX.",
+          "A corrected version of result ID 200 (correction ID 200‑C) exists in the system."
         ],
         "steps": [
-          "Enter the corrected result in the HIS, keeping the original identifier",
-          "Trigger the sending process for the corrected result"
+          "System sends corrected result ID 200‑C to NHX.",
+          "System checks NHX for existing version of result ID 200."
         ],
-        "expected_result": "NHX receives an update that replaces the earlier version; no duplicate resource is created"
+        "expected_result": "NHX does not contain a duplicate of the original version; only the corrected version is present."
       },
       {
         "id": "T3",
-        "criterion_id": "S3-AC1",
-        "title": "Critical result triggers phone call to responsible doctor",
+        "criterion_id": "S2-AC2",
+        "title": "Corrected result replaces earlier version in NHX",
         "preconditions": [
-          "A lab result is marked as critical in the HIS",
-          "Contact information for the responsible doctor is available in the system"
+          "Original lab result with ID 300 is stored in NHX.",
+          "A corrected version of result ID 300 (correction ID 300‑C) is ready to be sent."
         ],
         "steps": [
-          "Mark the lab result as critical",
-          "When the result becomes ready, allow the system to process it",
-          "Verify that a phone call is placed to the responsible doctor"
+          "System sends corrected result ID 300‑C to NHX with update flag."
         ],
-        "expected_result": "A phone call is placed to the responsible doctor as per the current workflow"
+        "expected_result": "NHX replaces the earlier version (ID 300) with the corrected version (ID 300‑C)."
       },
       {
         "id": "T4",
-        "criterion_id": "S4-AC1",
-        "title": "Result sent when patient consent is recorded",
+        "criterion_id": "S3-AC1",
+        "title": "Phone call placed for critical result",
         "preconditions": [
-          "Patient consent flag is set to true in the HIS",
-          "A lab result is ready to be sent"
+          "Lab result with ID 410 is marked critical.",
+          "Responsible doctor Dr. Smith (phone 555‑0101) is assigned to the patient."
         ],
         "steps": [
-          "Verify the patient consent record exists in the HIS",
-          "Process the lab result for transmission"
+          "System processes lab result ID 410.",
+          "System initiates a phone call to 555‑0101 for Dr. Smith."
         ],
-        "expected_result": "The system sends the lab result to NHX"
+        "expected_result": "A phone call is placed to Dr. Smith’s number 555‑0101."
       },
       {
         "id": "T5",
-        "criterion_id": "S4-AC2",
-        "title": "Result not sent when patient consent is missing",
+        "criterion_id": "S3-AC2",
+        "title": "Phone call still performed when critical result sent electronically",
         "preconditions": [
-          "Patient consent flag is absent or false in the HIS",
-          "A lab result is ready to be sent"
+          "Lab result with ID 420 is marked critical.",
+          "Electronic transmission to NHX is configured.",
+          "Responsible doctor Dr. Lee (phone 555‑0202) is assigned to the patient."
         ],
         "steps": [
-          "Confirm that no consent record exists for the patient in the HIS",
-          "Process the lab result for transmission"
+          "System sends the critical result ID 420 electronically to NHX.",
+          "System also initiates a phone call to 555‑0202 for Dr. Lee."
         ],
-        "expected_result": "The system does not send the lab result to NHX"
+        "expected_result": "The result is sent to NHX and a phone call is placed to Dr. Lee’s number 555‑0202."
       },
       {
         "id": "T6",
-        "criterion_id": "S5-AC1",
-        "title": "Message authenticated using NHX token",
+        "criterion_id": "S4-AC1",
+        "title": "Send result when patient consent exists",
         "preconditions": [
-          "A message to NHX is prepared",
-          "A valid NHX authentication token is available"
+          "Patient ID 555 has consent recorded in HIS.",
+          "Lab result with ID 610 for patient 555 is ready for transmission."
         ],
         "steps": [
-          "Prepare the outbound message",
-          "System attaches the NHX token to the message"
+          "System checks HIS for consent of patient 555.",
+          "System sends lab result ID 610 to NHX."
         ],
-        "expected_result": "The outbound message includes the NHX authentication token"
+        "expected_result": "NHX receives lab result ID 610."
       },
       {
         "id": "T7",
-        "criterion_id": "S6-AC1",
-        "title": "Message stored when NHX is unavailable",
+        "criterion_id": "S4-AC2",
+        "title": "Do not send result when patient consent missing",
         "preconditions": [
-          "NHX endpoint is unreachable (e.g., network error)",
-          "A lab result is ready to be sent"
+          "Patient ID 666 has no consent recorded in HIS.",
+          "Lab result with ID 620 for patient 666 is ready for transmission."
         ],
         "steps": [
-          "Attempt to send the message to NHX",
-          "Observe the system handling of the failure"
+          "System checks HIS for consent of patient 666.",
+          "System decides not to send the result."
         ],
-        "expected_result": "The message is stored in the retry queue and not lost"
+        "expected_result": "The result is not sent to NHX; no outbound message is created."
       },
       {
         "id": "T8",
-        "criterion_id": "S6-AC2",
-        "title": "Stored messages sent after NHX becomes available",
+        "criterion_id": "S5-AC1",
+        "title": "Message includes valid NHX authentication token",
         "preconditions": [
-          "One or more messages exist in the retry queue",
-          "NHX endpoint is now reachable"
+          "Lab result with ID 710 is ready to be sent.",
+          "A valid NHX authentication token (e.g., Bearer abc123) is available in the token store."
         ],
         "steps": [
-          "Trigger the queue processing routine",
-          "Verify that each stored message is transmitted"
+          "System creates the outbound message for result ID 710.",
+          "System attaches the authentication token to the message header."
         ],
-        "expected_result": "All stored messages are sent successfully to NHX"
+        "expected_result": "The outbound message contains a valid NHX authentication token in its Authorization header."
       },
       {
         "id": "T9",
-        "criterion_id": "S7-AC1",
-        "title": "Rejected message flagged for review",
+        "criterion_id": "S6-AC1",
+        "title": "Store message for retry when NHX endpoint unavailable",
         "preconditions": [
-          "NHX returns a rejection response for a sent message"
+          "NHX endpoint is down (simulated network timeout).",
+          "Lab result with ID 810 is ready to be sent."
         ],
         "steps": [
-          "Receive the rejection response from NHX",
-          "System marks the original message as flagged for review"
+          "System attempts to send result ID 810 to NHX.",
+          "System receives a timeout error.",
+          "System stores the message in the retry queue."
         ],
-        "expected_result": "The message appears in the system as flagged for review"
+        "expected_result": "The message for result ID 810 is persisted for later retry and not lost."
       },
       {
         "id": "T10",
-        "criterion_id": "S7-AC2",
-        "title": "Staff edits and resends a rejected message",
+        "criterion_id": "S6-AC2",
+        "title": "Retry stored message when NHX becomes available",
         "preconditions": [
-          "A message is flagged for review due to NHX rejection",
-          "A staff member with edit permissions is logged into the system"
+          "A stored message for result ID 820 exists in the retry queue.",
+          "NHX endpoint is now reachable."
         ],
         "steps": [
-          "Staff member opens the flagged message",
-          "Edit the necessary fields to correct the issue",
-          "Resend the message to NHX"
+          "System checks the retry queue for pending messages.",
+          "System attempts to resend the stored message for result ID 820."
         ],
-        "expected_result": "The corrected message is re‑sent and NHX accepts it without further rejection"
+        "expected_result": "The stored message is successfully sent to NHX and removed from the retry queue."
+      },
+      {
+        "id": "T11",
+        "criterion_id": "S7-AC1",
+        "title": "Create visible rejection record when NHX rejects a message",
+        "preconditions": [
+          "Lab result with ID 910 is sent to NHX.",
+          "NHX returns a rejection response with error code 400 and message \"Invalid patient ID\"."
+        ],
+        "steps": [
+          "System receives the rejection response from NHX.",
+          "System creates a rejection record linked to result ID 910 and marks it visible to the responsible person."
+        ],
+        "expected_result": "A visible rejection record showing the error \"Invalid patient ID\" is created for result ID 910."
+      },
+      {
+        "id": "T12",
+        "criterion_id": "S7-AC2",
+        "title": "Edit and resend corrected message after rejection",
+        "preconditions": [
+          "A rejection record for result ID 920 exists.",
+          "The responsible person has corrected the patient ID in the message."
+        ],
+        "steps": [
+          "Responsible person opens the rejection record for result ID 920.",
+          "User edits the message to fix the patient ID.",
+          "User resends the corrected message to NHX."
+        ],
+        "expected_result": "The corrected message is sent to NHX and the rejection record is cleared or marked as resolved."
       }
     ]
   }

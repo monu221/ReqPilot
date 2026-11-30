@@ -8,18 +8,18 @@
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.844606464,
-    "prompt_tokens": 2045,
-    "prompt_time": 0.111739585,
-    "completion_tokens": 3813,
-    "completion_time": 8.046558745,
-    "total_tokens": 5858,
-    "total_time": 8.15829833,
+    "queue_time": 0.358128833,
+    "prompt_tokens": 2201,
+    "prompt_time": 0.168173154,
+    "completion_tokens": 4111,
+    "completion_time": 8.600756001,
+    "total_tokens": 6312,
+    "total_time": 8.768929155,
     "completion_tokens_details": {
-      "reasoning_tokens": 2625
+      "reasoning_tokens": 2910
     }
   },
-  "recorded_utc": "2026-11-30T09:30:28+00:00",
+  "recorded_utc": "2026-11-30T10:06:09+00:00",
   "set": "03_lab_results",
   "kind": "writer",
   "content": {
@@ -27,8 +27,8 @@
       {
         "id": "S1",
         "role": "lab manager",
-        "goal": "lab results to be sent automatically after validation",
-        "benefit": "results are promptly shared with NHX",
+        "goal": "to send lab results automatically once they are validated",
+        "benefit": "results are transmitted without manual effort",
         "source_sentences": [
           6
         ]
@@ -36,8 +36,8 @@
       {
         "id": "S2",
         "role": "lab manager",
-        "goal": "corrected results to replace earlier versions in NHX",
-        "benefit": "the exchange contains only the latest accurate data",
+        "goal": "to have corrected results replace earlier versions when sent",
+        "benefit": "the exchange contains only the latest result",
         "source_sentences": [
           7
         ]
@@ -45,17 +45,17 @@
       {
         "id": "S3",
         "role": "clinician",
-        "goal": "critical lab results to be communicated by phone",
-        "benefit": "urgent patients receive immediate attention",
+        "goal": "to receive phone calls for critical results",
+        "benefit": "doctors receive urgent information promptly",
         "source_sentences": [
           8
         ]
       },
       {
         "id": "S4",
-        "role": "data protection officer",
-        "goal": "lab results to be sent only when patient consent is recorded in the HIS",
-        "benefit": "privacy regulations are complied with",
+        "role": "lab manager",
+        "goal": "to send results only when the patient has consented",
+        "benefit": "we comply with privacy regulations",
         "source_sentences": [
           9
         ]
@@ -63,7 +63,7 @@
       {
         "id": "S5",
         "role": "integration lead",
-        "goal": "each message to be authenticated using NHX tokens",
+        "goal": "to authenticate each message with NHX tokens",
         "benefit": "the exchange is secure",
         "source_sentences": [
           10
@@ -72,8 +72,8 @@
       {
         "id": "S6",
         "role": "integration lead",
-        "goal": "messages to be retained and retried when NHX is unavailable",
-        "benefit": "no lab results are lost",
+        "goal": "to retry sending messages when NHX is down",
+        "benefit": "no results are lost",
         "source_sentences": [
           11
         ]
@@ -81,7 +81,7 @@
       {
         "id": "S7",
         "role": "integration lead",
-        "goal": "rejected messages to be visible for review and correction",
+        "goal": "to have rejected messages visible for correction",
         "benefit": "issues are resolved promptly",
         "source_sentences": [
           12
@@ -92,72 +92,106 @@
       {
         "id": "S1-AC1",
         "story_id": "S1",
-        "given": "a lab result has been validated in the HIS",
+        "given": "a lab result has been validated",
         "when": "the system processes the result",
-        "then": "it is sent automatically to NHX as a FHIR resource"
+        "then": "it sends the result as a FHIR resource to NHX"
       },
       {
         "id": "S2-AC1",
         "story_id": "S2",
-        "given": "a corrected lab result is entered",
-        "when": "the corrected result is sent",
-        "then": "it replaces the earlier version in NHX rather than creating a duplicate"
+        "given": "a corrected lab result exists",
+        "when": "the system sends the corrected result",
+        "then": "the earlier version is not duplicated in NHX"
+      },
+      {
+        "id": "S2-AC2",
+        "story_id": "S2",
+        "given": "a corrected lab result exists",
+        "when": "the system sends the corrected result",
+        "then": "the corrected result replaces the earlier version in NHX"
       },
       {
         "id": "S3-AC1",
         "story_id": "S3",
-        "given": "a lab result is marked as critical",
-        "when": "the result is ready",
-        "then": "a phone call is placed to the responsible doctor as currently done"
+        "given": "a lab result is marked critical",
+        "when": "the result is processed",
+        "then": "a phone call is placed to the responsible doctor"
+      },
+      {
+        "id": "S3-AC2",
+        "story_id": "S3",
+        "given": "a lab result is marked critical",
+        "when": "the result is sent electronically",
+        "then": "the phone call is still performed"
       },
       {
         "id": "S4-AC1",
         "story_id": "S4",
-        "given": "a patient has consent recorded in the HIS",
+        "given": "the patient has consent recorded in the HIS",
         "when": "a lab result is ready to be sent",
-        "then": "the system sends it to NHX"
+        "then": "the system sends the result to NHX"
       },
       {
         "id": "S4-AC2",
         "story_id": "S4",
-        "given": "a patient does not have consent recorded in the HIS",
+        "given": "the patient does not have consent recorded in the HIS",
         "when": "a lab result is ready to be sent",
-        "then": "the system does not send it to NHX"
+        "then": "the system does not send the result"
       },
       {
         "id": "S5-AC1",
         "story_id": "S5",
-        "given": "a message is to be sent to NHX",
-        "when": "the message is prepared",
-        "then": "it is authenticated using NHX tokens"
+        "given": "a result is to be sent",
+        "when": "the message is created",
+        "then": "the message includes a valid NHX authentication token"
       },
       {
         "id": "S6-AC1",
         "story_id": "S6",
-        "given": "NHX is unavailable",
-        "when": "a message is ready to be sent",
-        "then": "the system stores the message and retries later"
+        "given": "NHX endpoint is unavailable",
+        "when": "the system attempts to send a message",
+        "then": "the message is stored for later retry"
       },
       {
         "id": "S6-AC2",
         "story_id": "S6",
-        "given": "NHX becomes available again and stored messages exist",
-        "when": "the system processes the queue",
-        "then": "the stored messages are sent"
+        "given": "a stored message exists and NHX becomes available",
+        "when": "the system checks for pending messages",
+        "then": "the system retries sending the stored message"
       },
       {
         "id": "S7-AC1",
         "story_id": "S7",
-        "given": "NHX rejects a message",
+        "given": "NHX rejects a sent message",
         "when": "the rejection is received",
-        "then": "the message is flagged for review"
+        "then": "the system creates a visible rejection record for a responsible person"
       },
       {
         "id": "S7-AC2",
         "story_id": "S7",
-        "given": "a rejected message is flagged for review",
-        "when": "a staff member views it",
-        "then": "they can edit and resend the message"
+        "given": "a rejection record exists",
+        "when": "the responsible person reviews it",
+        "then": "they can edit and resend the corrected message"
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "N1",
+        "category": "volume",
+        "statement": "The system must handle roughly 3,000 results per day, with a peak in the morning",
+        "measure": "3,000 results per day",
+        "source_sentences": [
+          13
+        ]
+      },
+      {
+        "id": "N2",
+        "category": "latency",
+        "statement": "Results should be delivered in near real time",
+        "measure": "",
+        "source_sentences": [
+          14
+        ]
       }
     ],
     "open_questions": [
@@ -171,24 +205,24 @@
       },
       {
         "id": "Q2",
-        "topic": "patient consent format",
-        "question": "How and where is patient consent stored in the HIS, and in what format?",
+        "topic": "corrected result replacement",
+        "question": "How should a corrected result replace the earlier version in NHX (e.g., same identifier, update operation)?",
         "related_story_ids": [
-          "S4"
+          "S2"
         ]
       },
       {
         "id": "Q3",
-        "topic": "NHX token type",
-        "question": "What type of token and authentication mechanism does NHX require?",
+        "topic": "authentication token format",
+        "question": "What is the required format and acquisition method for the NHX authentication tokens?",
         "related_story_ids": [
           "S5"
         ]
       },
       {
         "id": "Q4",
-        "topic": "retry policy",
-        "question": "What is the retry interval and maximum number of attempts for messages when NHX is down?",
+        "topic": "retry schedule",
+        "question": "What retry interval and maximum number of attempts should be used when NHX is down?",
         "related_story_ids": [
           "S6"
         ]
@@ -196,65 +230,29 @@
       {
         "id": "Q5",
         "topic": "rejection handling owner",
-        "question": "Who is responsible for reviewing and fixing rejected messages?",
+        "question": "Who is the designated person responsible for reviewing and fixing rejected messages?",
         "related_story_ids": [
           "S7"
         ]
       },
       {
         "id": "Q6",
-        "topic": "latency target",
-        "question": "What is the target latency that defines \"near real time\" delivery?",
+        "topic": "near real time target",
+        "question": "What specific latency (e.g., seconds) defines \"near real time\" for result delivery?",
         "related_story_ids": []
       },
       {
         "id": "Q7",
-        "topic": "go-live deadline",
-        "question": "What is the exact national deadline date for go-live?",
+        "topic": "go-live date",
+        "question": "What is the target go-live date before the national deadline?",
         "related_story_ids": []
       },
       {
         "id": "Q8",
-        "topic": "corrected result identification",
-        "question": "How should corrected results be identified to replace earlier versions (e.g., by identifier)?",
+        "topic": "consent data model",
+        "question": "How is patient consent stored in the HIS and how is it indicated for each lab result?",
         "related_story_ids": [
-          "S2"
-        ]
-      },
-      {
-        "id": "Q9",
-        "topic": "retry retention period",
-        "question": "How long should messages be retained while waiting to retry after NHX downtime?",
-        "related_story_ids": [
-          "S6"
-        ]
-      },
-      {
-        "id": "Q10",
-        "topic": "authentication failure handling",
-        "question": "What is the process if message authentication with NHX tokens fails?",
-        "related_story_ids": [
-          "S5"
-        ]
-      }
-    ],
-    "non_functional": [
-      {
-        "id": "N1",
-        "category": "volume",
-        "statement": "The system must handle roughly 3,000 results per day, with peaks in the morning",
-        "measure": "3000 results per day",
-        "source_sentences": [
-          13
-        ]
-      },
-      {
-        "id": "N2",
-        "category": "latency",
-        "statement": "Result delivery should be near real time",
-        "measure": "",
-        "source_sentences": [
-          14
+          "S4"
         ]
       }
     ],

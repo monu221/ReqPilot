@@ -2,7 +2,7 @@
 
 ReqPilot turns meeting notes into reviewed user stories, acceptance criteria, open questions and test cases, with a traceability matrix. See [docs/product-brief.md](docs/product-brief.md), [docs/method.md](docs/method.md) and [docs/plan.md](docs/plan.md).
 
-Status: M0–M8 built. The three bundled examples replay **real model output** (`openai/gpt-oss-120b` on Groq, recorded 2026-11-30 with the round-1 prompts) and are labelled as recorded. The prompts have had one tuning round on sets 01-03 (plan, decision 11).
+Status: M0–M8 built. The three bundled examples replay **real model output** (`openai/gpt-oss-120b` on Groq, recorded 2026-11-30 with the final prompts) and are labelled as recorded. The prompts were tuned on sets 01-03 and are now frozen (plan, decisions 11-12); sets 04-06 are held out for the evaluation.
 
 ## Setup
 

@@ -103,9 +103,9 @@ def test_accepting_flagged_stories_shows_a_warning():
     assert not at.exception
     warnings = _texts(at.warning)
     assert "S4 was accepted with" in warnings  # the reviewer flags "a few days"
-    assert "few days" in warnings
+    assert "days" in warnings
     assert "needs-review" in warnings
-    assert "S1 was accepted" not in warnings  # no flags
+    assert "S5 was accepted" not in warnings  # no flags
 
 
 def test_export_offers_criteria_in_description():

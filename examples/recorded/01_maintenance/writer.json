@@ -8,18 +8,18 @@
     "reasoning_effort": "medium"
   },
   "usage": {
-    "queue_time": 0.222192149,
-    "prompt_tokens": 1952,
-    "prompt_time": 0.398792366,
-    "completion_tokens": 4854,
-    "completion_time": 10.106142264,
-    "total_tokens": 6806,
-    "total_time": 10.50493463,
+    "queue_time": 0.206937282,
+    "prompt_tokens": 2108,
+    "prompt_time": 0.114457022,
+    "completion_tokens": 2979,
+    "completion_time": 6.255894334,
+    "total_tokens": 5087,
+    "total_time": 6.3703513560000005,
     "completion_tokens_details": {
-      "reasoning_tokens": 3484
+      "reasoning_tokens": 1942
     }
   },
-  "recorded_utc": "2026-11-30T09:23:46+00:00",
+  "recorded_utc": "2026-11-30T09:59:19+00:00",
   "set": "01_maintenance",
   "kind": "writer",
   "content": {
@@ -27,17 +27,18 @@
       {
         "id": "S1",
         "role": "nurse",
-        "goal": "to report equipment issues from the ward PC with a photo",
+        "goal": "to report broken equipment from the ward PC with a photo if possible",
         "benefit": "requests are not lost",
         "source_sentences": [
+          4,
           5
         ]
       },
       {
         "id": "S2",
         "role": "engineer",
-        "goal": "to have a priority assigned to equipment maintenance requests, with life-support equipment first",
-        "benefit": "critical equipment is repaired before less critical equipment",
+        "goal": "to have a priority assigned to equipment maintenance requests, with life-support equipment prioritized",
+        "benefit": "critical equipment is serviced first",
         "source_sentences": [
           6
         ]
@@ -45,16 +46,16 @@
       {
         "id": "S3",
         "role": "engineer",
-        "goal": "to have equipment maintenance requests routed to the appropriate engineering team (imaging, lab, or general)",
-        "benefit": "requests are handled by the correct specialists",
+        "goal": "to have maintenance requests routed to the appropriate engineering team (imaging, lab, general)",
+        "benefit": "each team receives relevant requests",
         "source_sentences": [
           7
         ]
       },
       {
         "id": "S4",
-        "role": "head of biomedical engineering",
-        "goal": "to view open maintenance requests per engineering team with the time each has been open",
+        "role": "engineer",
+        "goal": "to view open maintenance requests per team and how long they have been open",
         "benefit": "team workload and response times can be monitored",
         "source_sentences": [
           8
@@ -63,8 +64,8 @@
       {
         "id": "S5",
         "role": "nurse",
-        "goal": "to access the equipment maintenance system using the hospital login without a separate password",
-        "benefit": "login process is streamlined and secure",
+        "goal": "to authenticate using the hospital login without separate passwords",
+        "benefit": "access is simplified and security is maintained",
         "source_sentences": [
           9
         ]
@@ -73,16 +74,16 @@
         "id": "S6",
         "role": "nurse",
         "goal": "to receive a notification when the equipment is fixed",
-        "benefit": "nurses are aware that the equipment is ready for use",
+        "benefit": "nurse knows the equipment is ready for use",
         "source_sentences": [
           10
         ]
       },
       {
         "id": "S7",
-        "role": "head of biomedical engineering",
-        "goal": "to generate a monthly equipment maintenance report for management",
-        "benefit": "management receives regular updates on equipment maintenance",
+        "role": "management",
+        "goal": "to receive a monthly report of equipment maintenance",
+        "benefit": "management can review performance",
         "source_sentences": [
           11
         ]
@@ -92,23 +93,9 @@
       {
         "id": "S1-AC1",
         "story_id": "S1",
-        "given": "a nurse is logged into the system on a ward PC",
-        "when": "they submit a new equipment maintenance request",
-        "then": "the request is recorded in the system"
-      },
-      {
-        "id": "S1-AC2",
-        "story_id": "S1",
-        "given": "a nurse is submitting a request",
-        "when": "they attach a photo",
-        "then": "the photo is stored with the request"
-      },
-      {
-        "id": "S1-AC3",
-        "story_id": "S1",
-        "given": "a nurse is submitting a request",
-        "when": "they do not attach a photo",
-        "then": "the request is accepted without a photo"
+        "given": "a nurse on the ward PC",
+        "when": "they submit a maintenance request",
+        "then": "they can attach a photo if possible"
       },
       {
         "id": "S2-AC1",
@@ -118,173 +105,130 @@
         "then": "it is assigned the highest priority"
       },
       {
-        "id": "S2-AC2",
-        "story_id": "S2",
-        "given": "a maintenance request for non-life-support equipment",
-        "when": "the request is created",
-        "then": "it is assigned a lower priority than life-support equipment"
-      },
-      {
         "id": "S3-AC1",
         "story_id": "S3",
-        "given": "a request for imaging equipment",
-        "when": "the request is submitted",
-        "then": "it is assigned to the imaging engineering team"
-      },
-      {
-        "id": "S3-AC2",
-        "story_id": "S3",
-        "given": "a request for lab equipment",
-        "when": "the request is submitted",
-        "then": "it is assigned to the lab engineering team"
-      },
-      {
-        "id": "S3-AC3",
-        "story_id": "S3",
-        "given": "a request for other equipment",
-        "when": "the request is submitted",
-        "then": "it is assigned to the general engineering team"
+        "given": "a maintenance request",
+        "when": "the request type is identified",
+        "then": "it is routed to the appropriate engineering team (imaging, lab, general)"
       },
       {
         "id": "S4-AC1",
         "story_id": "S4",
-        "given": "the head of biomedical engineering accesses the dashboard",
-        "when": "they view open requests",
-        "then": "the list shows requests grouped by engineering team"
+        "given": "open maintenance requests",
+        "when": "an engineer views the dashboard",
+        "then": "they see the number of open requests per team"
       },
       {
         "id": "S4-AC2",
         "story_id": "S4",
-        "given": "the list of open requests",
-        "when": "it is displayed",
-        "then": "each request shows how long it has been open"
+        "given": "open maintenance requests",
+        "when": "an engineer views the dashboard",
+        "then": "they see how long each request has been open"
       },
       {
         "id": "S5-AC1",
         "story_id": "S5",
-        "given": "a user is on the login page",
-        "when": "they enter their hospital credentials",
-        "then": "they are authenticated and granted access"
-      },
-      {
-        "id": "S5-AC2",
-        "story_id": "S5",
-        "given": "a user attempts to log in",
-        "when": "they provide incorrect hospital credentials",
-        "then": "access is denied"
+        "given": "a staff member with hospital credentials",
+        "when": "they attempt to log in",
+        "then": "they are authenticated using the hospital login without needing a separate password"
       },
       {
         "id": "S6-AC1",
         "story_id": "S6",
-        "given": "a maintenance request has been marked as fixed",
-        "when": "the system processes the status change",
-        "then": "a notification is sent to the nurse who reported it"
-      },
-      {
-        "id": "S6-AC2",
-        "story_id": "S6",
-        "given": "the nurse receives the notification",
-        "when": "they view it",
-        "then": "it indicates the equipment is fixed"
+        "given": "a request marked as fixed",
+        "when": "the status changes to fixed",
+        "then": "the nurse who reported it receives a notification"
       },
       {
         "id": "S7-AC1",
         "story_id": "S7",
-        "given": "the end of each month",
+        "given": "the end of a month",
         "when": "the system generates the monthly report",
-        "then": "it includes data on maintenance requests"
+        "then": "it follows the format provided by Ravi"
       },
       {
         "id": "S7-AC2",
         "story_id": "S7",
-        "given": "the report is generated",
-        "when": "it is sent",
-        "then": "it is delivered to management"
-      }
-    ],
-    "open_questions": [
-      {
-        "id": "Q1",
-        "topic": "report format",
-        "question": "What is the required format for the monthly management report?",
-        "related_story_ids": [
-          "S7"
-        ]
-      },
-      {
-        "id": "Q2",
-        "topic": "downtime target",
-        "question": "What is the specific downtime target (e.g., maximum allowed downtime per month) for the equipment maintenance system?",
-        "related_story_ids": []
-      },
-      {
-        "id": "Q3",
-        "topic": "photo specifications",
-        "question": "What are the allowed photo formats and maximum file size for equipment photos?",
-        "related_story_ids": [
-          "S1"
-        ]
-      },
-      {
-        "id": "Q4",
-        "topic": "priority levels",
-        "question": "What priority levels should be used for non-life-support equipment requests?",
-        "related_story_ids": [
-          "S2"
-        ]
-      },
-      {
-        "id": "Q5",
-        "topic": "routing criteria",
-        "question": "How is equipment type determined for routing to imaging, lab, or general engineering teams?",
-        "related_story_ids": [
-          "S3"
-        ]
-      },
-      {
-        "id": "Q6",
-        "topic": "notification channel",
-        "question": "Through which channel should nurses be notified when equipment is fixed (e.g., email, SMS, in-app)?",
-        "related_story_ids": [
-          "S6"
-        ]
-      },
-      {
-        "id": "Q7",
-        "topic": "authentication protocol",
-        "question": "What authentication protocol or mechanism should be used for hospital login integration (e.g., SAML, OAuth)?",
-        "related_story_ids": [
-          "S5"
-        ]
-      },
-      {
-        "id": "Q8",
-        "topic": "report delivery",
-        "question": "How should the monthly report be delivered to management (e.g., email attachment, portal)?",
-        "related_story_ids": [
-          "S7"
-        ]
-      },
-      {
-        "id": "Q9",
-        "topic": "life-support definition",
-        "question": "How is 'life-support equipment' defined for priority assignment?",
-        "related_story_ids": [
-          "S2"
-        ]
+        "given": "the end of a month",
+        "when": "the report is generated",
+        "then": "it is sent to management"
       }
     ],
     "non_functional": [
       {
         "id": "N1",
         "category": "availability",
-        "statement": "downtime target",
+        "statement": "downtime target for the equipment maintenance system",
         "measure": "",
         "source_sentences": [
           12
         ]
       }
     ],
-    "out_of_scope": []
+    "out_of_scope": [],
+    "open_questions": [
+      {
+        "id": "Q1",
+        "topic": "downtime target value",
+        "question": "What is the specific downtime target (percentage or duration) for the equipment maintenance system?",
+        "related_story_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7"
+        ]
+      },
+      {
+        "id": "Q2",
+        "topic": "photo attachment requirement",
+        "question": "Is attaching a photo mandatory or optional in the maintenance request?",
+        "related_story_ids": [
+          "S1"
+        ]
+      },
+      {
+        "id": "Q3",
+        "topic": "priority levels definition",
+        "question": "What are the defined priority levels beyond life-support equipment, and how are they ordered?",
+        "related_story_ids": [
+          "S2"
+        ]
+      },
+      {
+        "id": "Q4",
+        "topic": "monthly report format",
+        "question": "What is the exact format (layout, fields) of the monthly management report?",
+        "related_story_ids": [
+          "S7"
+        ]
+      },
+      {
+        "id": "Q5",
+        "topic": "notification channel",
+        "question": "Through which channel(s) should the nurse be notified when equipment is fixed (e.g., email, SMS, in‑app)?",
+        "related_story_ids": [
+          "S6"
+        ]
+      },
+      {
+        "id": "Q6",
+        "topic": "hospital login mechanism",
+        "question": "Which authentication mechanism constitutes the \"hospital login\" (e.g., single sign‑on, LDAP)?",
+        "related_story_ids": [
+          "S5"
+        ]
+      },
+      {
+        "id": "Q7",
+        "topic": "engineering team list",
+        "question": "Are there any additional engineering teams beyond imaging, lab, and general that need to be considered for routing?",
+        "related_story_ids": [
+          "S3"
+        ]
+      }
+    ]
   }
 }

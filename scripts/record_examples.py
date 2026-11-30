@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from reqpilot import llm, reviewer, testcases, writer  # noqa: E402
 from reqpilot.config import get_config  # noqa: E402
-from reqpilot.examples import NOTES_DIR, RECORDED_DIR  # noqa: E402
+from reqpilot.examples import NOTES_DIR, RECORDED_DIR, TITLES  # noqa: E402
 from reqpilot.models import StoryStatus  # noqa: E402
 from reqpilot.notes import split_notes  # noqa: E402
 
@@ -69,7 +69,9 @@ def save(set_name: str, kind: str, content: str | None, cfg, usage: dict | None)
         "label": llm.RECORDED_LABEL,
         "model": cfg.llm.groq.model,
         "settings": {
-            "max_tokens": cfg.llm.groq.max_tokens,
+            "max_tokens": (
+                cfg.llm.groq.reviewer_max_tokens if kind == "reviewer" else cfg.llm.groq.max_tokens
+            ),
             "reasoning_effort": cfg.llm.groq.reasoning_effort,
         },
         "usage": usage,
@@ -88,7 +90,9 @@ def main() -> int:
     parser.add_argument("--kinds", default=",".join(KINDS), help="comma-separated subset")
     parser.add_argument("--max-tokens", type=int, help="override config.yaml for this run")
     parser.add_argument("--effort", choices=["low", "medium", "high"], help="override")
-    parser.add_argument("sets", nargs="*", help="note set names; default: all in data/notes")
+    parser.add_argument(
+        "sets", nargs="*", help="note set names; default: the bundled examples (01-03)"
+    )
     args = parser.parse_args()
     if not args.live:
         print("Refusing to run without --live: this script makes real Groq calls.")
@@ -105,9 +109,13 @@ def main() -> int:
         }
     )
     cfg = cfg.model_copy(update={"llm": cfg.llm.model_copy(update={"groq": groq})})
-    print(f"model={groq.model} max_tokens={groq.max_tokens} effort={groq.reasoning_effort}")
+    print(
+        f"model={groq.model} max_tokens={groq.max_tokens} "
+        f"reviewer_max_tokens={groq.reviewer_max_tokens} effort={groq.reasoning_effort}"
+    )
 
-    names = args.sets or sorted(p.stem for p in NOTES_DIR.glob("*.txt"))
+    # Never all of data/notes: sets 04-06 are held out for the final evaluation.
+    names = args.sets or sorted(TITLES)
     transport = Capture()
     client = llm.make_client(transport=transport)
     limiter, session = llm.CallLimiter(), llm.LlmSession()
