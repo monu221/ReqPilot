@@ -160,7 +160,18 @@ c1, c2, c3, c4 = st.columns(4)
 c1.metric("Stories", len(req.stories))
 c2.metric("Failed by reviewer", len(fails) if ws.review else "–")
 c3.metric("Flagged by Python checks", len({f.story_id for f in findings if f.story_id}))
-c4.metric("Reviewer and Python disagree", disagreements if ws.review else "–")
+c4.metric(
+    "Rule verdicts that differ (reviewer vs Python)",
+    disagreements if ws.review else "–",
+    help=(
+        "Counts story–rule pairs where only one side found a problem: the AI reviewer failed "
+        'the rule and the Python checks found nothing ("reviewer only"), or the other way '
+        'round ("python only"). A story can add one per rule. Only rules that have a '
+        "Python check count: one goal, testable criteria, no vague words, a source "
+        "sentence and no invented facts. Pairs where both pass or both fail are not "
+        "counted. Each story's rule table shows the same labels in its Agreement column."
+    ),
+)
 
 b1, b2, _ = st.columns([1, 1, 4])
 if b1.button("Accept all stories"):

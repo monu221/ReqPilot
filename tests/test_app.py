@@ -134,3 +134,12 @@ def test_failed_call_shows_and_saves_the_api_detail(monkeypatch, tmp_path):
     assert '{"name": "x"' in " ".join(c.value for c in at.code)
     saved = list((tmp_path / "errors").glob("*.json"))
     assert len(saved) == 1 and "json_validate_failed" in saved[0].read_text(encoding="utf-8")
+
+
+def test_differing_verdicts_metric_says_what_it_counts():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    _button(at, "Load recorded stories").click().run()
+    metric = next(m for m in at.metric if "differ" in m.label)
+    assert metric.label == "Rule verdicts that differ (reviewer vs Python)"
+    assert "story–rule pairs" in metric.help and "Agreement column" in metric.help
+    assert not any("disagree" in m.label for m in at.metric)
